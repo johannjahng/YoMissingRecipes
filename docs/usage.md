@@ -11,6 +11,13 @@ YoMissingRecipes: Data (`YoMissingRecipes_Data`). Keep both turned on in the
 AddOns list. The game doesn't load the data at login; YoMissingRecipes loads it
 the first time you open a profession. You don't need Glowey's Recipes.
 
+## Professions
+
+The addon lists the missing recipes of Alchemy, Blacksmithing, Enchanting,
+Engineering, Leatherworking, Tailoring, Cooking, First Aid, and Mining
+(smelting). Gathering professions such as Herbalism, Skinning and Fishing
+have no recipes to learn.
+
 ## Where the Recipes Show
 
 Open a profession. The recipes you haven't learned appear greyed out in the
