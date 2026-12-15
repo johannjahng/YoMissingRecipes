@@ -1,6 +1,7 @@
--- The missing recipes as a list of their own, for the side pane: a title, the fold arrow, the
--- profession's skill, a search box, the source filter, "Learnable now", and the recipes under
--- "Learnable now" and "Needs more skill".
+-- The missing recipes as a list of their own: a title, the fold arrow, the profession's skill,
+-- a search box, the source filter, "Learnable now", and the recipes under "Learnable now" and
+-- "Needs more skill". opts.compact keeps only the filters and the list, for a place in another
+-- window; opts.searchText reads that window's search box in place of ours.
 
 local _, ns = ...
 local L = ns.L
@@ -53,6 +54,7 @@ function ListView.New(parent, opts)
         GameTooltip:Show()
     end)
     fold:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    fold:SetShown(opts.onFold ~= nil)
 
     local count = text(content, "GameFontHighlightSmall", "RIGHT")
     count:SetPoint("RIGHT", fold, "LEFT", -4, 0)
@@ -100,7 +102,15 @@ function ListView.New(parent, opts)
         end)
     end
     source:SetSize(150, 24)
-    source:SetPoint("TOPLEFT", search, "BOTTOMLEFT", -6, -8)
+    if opts.compact then
+        for _, f in ipairs({ fold, count, title, sub, search }) do f:Hide() end
+        source:SetPoint("TOPLEFT", content, "TOPLEFT", PAD, -6)
+    elseif opts.searchText then
+        search:Hide()
+        source:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -8)
+    else
+        source:SetPoint("TOPLEFT", search, "BOTTOMLEFT", -6, -8)
+    end
 
     local now = CreateFrame("CheckButton", nil, content, "UICheckButtonTemplate")
     now:SetSize(24, 24)
@@ -270,7 +280,8 @@ function ListView.New(parent, opts)
         local prof = state.prof
         subLine(prof)
         paintFilters()
-        local nowList, later = Rows.Pick({ prof = prof, items = state.items }, state.search)
+        local q = opts.searchText and opts.searchText() or state.search
+        local nowList, later = Rows.Pick({ prof = prof, items = state.items }, q)
 
         local entries = {}
         if #nowList > 0 then
