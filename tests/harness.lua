@@ -1,0 +1,767 @@
+-- Headless test: stubs the WoW client and stands in for the game's profession window (its recipe
+-- list's tree data provider and scroll box, as Blizzard_ProfessionsRecipeList.lua and
+-- Blizzard_Professions.lua build them), its Filter menu and the Settings panel, loads the real
+-- recipe data, and exercises the addon.
+--
+-- usage, from the repository root:
+--   luajit tests/harness.lua <DaylightRecipes_Data dir> [locale] [faction] [mode]
+-- mode: "fallback" (the game's list isn't there: the side pane), "nodata" (the data addon missing)
+
+local dataDir = assert(arg[1], "usage: luajit tests/harness.lua <DaylightRecipes_Data dir> [locale] [faction] [mode]")
+LOCALE, FACTION = arg[2] or "zhTW", arg[3] or "Horde"
+local MODE = arg[4]
+local ADDON = "YoMissingRecipes"
+
+local function check(cond, ...)
+    if not cond then error(table.concat({ ... }, " "), 2) end
+end
+
+TIMERS = {}
+local function runTimers()
+    for _ = 1, 30 do
+        if #TIMERS == 0 then return end
+        local list = TIMERS
+        TIMERS = {}
+        for _, fn in ipairs(list) do fn() end
+    end
+end
+
+---------------------------------------------------------------- frames
+local registry = {}
+local Frame = {}
+Frame.__index = function(_, k)
+    local v = rawget(Frame, k)
+    if v ~= nil then return v end
+    if type(k) == "string" and k:match("^%u") then return function() end end
+    return nil
+end
+function Frame:Show() local was = self:IsVisible(); self._shown = true; local s = self._scripts and self._scripts.OnShow; if s and not was then s(self) end end
+function Frame:Hide() self._shown = false end
+function Frame:SetShown(v) if v then self:Show() else self:Hide() end end
+function Frame:IsShown() return self._shown ~= false end
+function Frame:IsVisible()
+    if self._shown == false then return false end
+    local p = self._parent
+    if p and p ~= UIParent then return p:IsVisible() end
+    return true
+end
+function Frame:SetParent(p) self._parent = p end
+function Frame:GetParent() return self._parent end
+function Frame:SetWidth(w) self._w = w end
+function Frame:SetHeight(h) self._h = h end
+function Frame:SetSize(w, h) self._w, self._h = w, h end
+function Frame:GetWidth() return self._w or 280 end
+function Frame:GetHeight() return self._h or 400 end
+function Frame:SetScript(k, fn) self._scripts = self._scripts or {}; self._scripts[k] = fn end
+function Frame:GetScript(k) return self._scripts and self._scripts[k] end
+function Frame:HookScript(k, fn)
+    self._scripts = self._scripts or {}
+    local old = self._scripts[k]
+    self._scripts[k] = function(...) if old then old(...) end fn(...) end
+end
+function Frame:GetVerticalScroll() return self._vs or 0 end
+function Frame:SetVerticalScroll(v) self._vs = v end
+function Frame:SetText(t)
+    check(t == nil or type(t) == "string", "SetText with", type(t))
+    self._text = t
+    local s = self.kind == "EditBox" and self._scripts and self._scripts.OnTextChanged
+    if s then s(self, true) end
+end
+function Frame:GetText() return self._text end
+function Frame:GetObjectType() return self.kind end
+function Frame:CreateTexture() return setmetatable({ kind = "Texture", _parent = self }, Frame) end
+function Frame:CreateFontString(_, _, font)
+    if font then check(type(font) == "string", "bad font") end
+    return setmetatable({ kind = "FontString", _parent = self, font = font }, Frame)
+end
+function Frame:SetTextColor(r, g, b) check(type(r) == "number" and type(g) == "number" and type(b) == "number", "bad color"); self._color = { r, g, b } end
+function Frame:SetChecked(v) self._checked = v end
+function Frame:GetChecked() return self._checked end
+function Frame:ClearAllPoints() self._points = {} end
+function Frame:SetPoint(a, rel)
+    if type(rel) == "table" then check(rel ~= self, "anchored to itself") end
+    self._points = self._points or {}
+    table.insert(self._points, a)
+end
+function Frame:SetAllPoints(rel) check(rel ~= self, "anchored to itself"); self._points = { "ALL" } end
+function Frame:RegisterEvent(e) self._events = self._events or {}; self._events[e] = true end
+function Frame:Click(button) local s = self._scripts and self._scripts.OnClick; if s then s(self, button or "LeftButton") end end
+function Frame:Enter() local s = self._scripts and self._scripts.OnEnter; if s then s(self) end end
+function Frame:SetBackdrop(b) self._backdrop = b end
+function Frame:SetupMenu(gen) self._menu = gen end
+
+local TEMPLATES = {
+    SearchBoxTemplate = function(f) f.Instructions = f:CreateFontString() end,
+    WowStyle1DropdownTemplate = function() end,
+    UICheckButtonTemplate = function() end,
+    UIPanelScrollFrameTemplate = function() end,
+    UIPanelButtonTemplate = function() end,
+    InputBoxTemplate = function() end,
+    BackdropTemplate = function() end,
+}
+
+function CreateFrame(kind, name, parent, template)
+    if template then check(TEMPLATES[template], "unknown template", template) end
+    local f = setmetatable({ kind = kind, name = name, _parent = parent, template = template }, Frame)
+    if template then TEMPLATES[template](f) end
+    registry[#registry + 1] = f
+    if name then _G[name] = f end
+    return f
+end
+UIParent = setmetatable({ kind = "Frame" }, Frame)
+
+HOOKS = 0
+function hooksecurefunc(t, name, fn)
+    local orig = t[name]
+    check(type(orig) == "function", "hook of a missing function", name)
+    HOOKS = HOOKS + 1
+    rawset(t, name, function(...) local r = { orig(...) }; fn(...); return unpack(r) end)
+end
+function wipe(t) for k in pairs(t) do t[k] = nil end return t end
+function geterrorhandler() return function(e) error(e, 0) end end
+
+local tipLines = {}
+GameTooltip = setmetatable({ kind = "GameTooltip" }, Frame)
+function GameTooltip:SetText(t) check(type(t) == "string", "tooltip title"); tipLines = { t } end
+function GameTooltip:AddLine(t) check(type(t) == "string", "tooltip line not a string"); tipLines[#tipLines + 1] = t end
+function GameTooltip:AddDoubleLine(a, b, ...)
+    check(type(a) == "string" and type(b) == "string", "double line not strings:", tostring(a), tostring(b))
+    for i = 1, 6 do check(type(select(i, ...)) == "number", "double line color missing") end
+    tipLines[#tipLines + 1] = a .. "  ||  " .. b
+end
+function GameTooltip:SetItemByID(id) tipLines = { "item:" .. id } end
+
+---------------------------------------------------------------- game API
+local function color(r, g, b) return { GetRGB = function() return r, g, b end } end
+HIGHLIGHT_FONT_COLOR, NORMAL_FONT_COLOR, DISABLED_FONT_COLOR = color(1, 1, 1), color(1, 0.82, 0), color(0.5, 0.5, 0.5)
+RED_FONT_COLOR, GREEN_FONT_COLOR = color(1, 0.1, 0.1), color(0.1, 1, 0.1)
+issecretvalue = function() return false end
+GetLocale = function() return LOCALE end
+GetTime = function() return NOW or 0 end
+UnitFactionGroup = function() return FACTION end
+UnitLevel = function() return 60 end
+SHIFT = false
+IsShiftKeyDown = function() return SHIFT end
+IsPlayerSpell = function() return false end
+strtrim = function(s) return (string.gsub(string.gsub(s, "^%s+", ""), "%s+$", "")) end
+C_Timer = { After = function(_, fn) TIMERS[#TIMERS + 1] = fn end,
+            NewTimer = function(_, fn) TIMERS[#TIMERS + 1] = fn; return {} end }
+C_Spell = { GetSpellName = function(id) return "Spell" .. id end, GetSpellTexture = function() return 1 end,
+            GetSpellLink = function(id) return "|Hspell:" .. id .. "|h[x]|h" end }
+C_Item = { GetItemNameByID = function(id) return "Item" .. id end, GetItemIconByID = function() return 2 end,
+           GetItemInfo = function(id) return "n", "|Hitem:" .. id .. "|h[x]|h" end }
+C_Map = {
+    GetMapInfo = function(id) return { name = "Map" .. id } end,
+    GetBestMapForUnit = function() return 1454 end,
+    GetPlayerMapPosition = function() return { GetXY = function() return 0.5, 0.5 end } end,
+    GetWorldPosFromMapPos = function(map, v)
+        local cont = (map == 1454 or map == 1411 or map == 1413) and 1 or 0
+        return cont, { GetXY = function() return v.x * 1000 + map, v.y * 1000 end }
+    end,
+    CanSetUserWaypointOnMap = function() return true end,
+    SetUserWaypoint = function(p) LASTPIN = p end,
+}
+CreateVector2D = function(x, y) return { x = x, y = y } end
+UiMapPoint = { CreateFromCoordinates = function(m, x, y) return { m = m, x = x, y = y } end }
+C_SuperTrack = { SetSuperTrackedUserWaypoint = function() end }
+C_Reputation = { GetFactionDataByID = function(id) return { name = "Faction" .. id, reaction = 5 } end }
+C_QuestLog = { GetTitleForQuestID = function() return nil end, RequestLoadQuestByID = function() end }
+C_CurrencyInfo = { GetCoinTextureString = function(c) return c .. "c" end }
+LOCAL_NPC = {}
+C_TooltipInfo = { GetHyperlink = function(link)
+    local id = tonumber(link:match("^unit:Creature%-0%-0%-0%-0%-(%d+)%-"))
+    check(id, "bad creature link", link)
+    local name = LOCAL_NPC[id]
+    if name then return { lines = { { leftText = name } } } end
+    return { lines = {} }
+end }
+for i = 1, 8 do _G["FACTION_STANDING_LABEL" .. i] = "Standing" .. i end
+CHAT = {}
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) CHAT[#CHAT + 1] = m end }
+ChatFrameUtil = { InsertLink = function(l) INSERTED = l end }
+SlashCmdList = {}
+
+PROF, KNOWN, CATS, FILTER = nil, {}, {}, {}
+C_TradeSkillUI = {
+    GetBaseProfessionInfo = function() return PROF end,
+    GetChildProfessionInfo = function() return nil end,
+    GetAllRecipeIDs = function() local t = {} for id in pairs(KNOWN) do t[#t + 1] = id end table.sort(t) return t end,
+    GetRecipeInfo = function(id) return { recipeID = id, learned = KNOWN[id] == true, name = "Spell" .. id,
+        categoryID = CATS[id], difficulty = id % 3, maxTrivialLevel = id % 7, itemLevel = 1 } end,
+    GetCategoryInfo = function(id)
+        if not id or id == 999999 then return nil end
+        return { categoryID = id, name = "Cat" .. id, uiOrder = id % 97 }
+    end,
+    IsTradeSkillLinked = function() return LINKED == true end,
+    IsTradeSkillGuild = function() return false end,
+    IsNPCCrafting = function() return false end,
+    IsDataSourceChanging = function() return false end,
+    GetOnlyShowMakeableRecipes = function() return FILTER.makeable == true end,
+    GetOnlyShowSkillUpRecipes = function() return false end,
+    GetOnlyShowFirstCraftRecipes = function() return false end,
+    AreAnyInventorySlotsFiltered = function() return false end,
+    AnyRecipeCategoriesFiltered = function() return false end,
+}
+
+local function readToc(dir, name)
+    local files = {}
+    for line in io.lines(dir .. "/" .. name .. ".toc") do
+        line = line:gsub("\r", "")
+        if line ~= "" and not line:match("^#") then files[#files + 1] = (line:gsub("\\", "/")) end
+    end
+    return files
+end
+LOADS = 0
+BLIZZARD_PROFESSIONS = false
+C_AddOns = {
+    IsAddOnLoaded = function(name) return name == "Blizzard_Professions" and BLIZZARD_PROFESSIONS end,
+    LoadAddOn = function(name)
+        check(name == "DaylightRecipes_Data", "unexpected LoadAddOn", tostring(name))
+        LOADS = LOADS + 1
+        if MODE == "nodata" then return false, "MISSING" end
+        local ns2 = {}
+        for _, f in ipairs(readToc(dataDir, "DaylightRecipes_Data")) do
+            assert(loadfile(dataDir .. "/" .. f))("DaylightRecipes_Data", ns2)
+        end
+        return true
+    end,
+}
+
+---------------------------------------------------------------- menus and settings
+local function description(items)
+    local d = { items = items or {} }
+    local function add(kind, text, a, b)
+        local child = description()
+        child.kind, child.text, child.isSelected, child.setSelected = kind, text, a, b
+        if kind == "button" then child.onClick = a end
+        table.insert(d.items, child)
+        return child
+    end
+    function d:CreateCheckbox(text, isSelected, setSelected) return add("checkbox", text, isSelected, setSelected) end
+    function d:CreateRadio(text, isSelected, setSelected) return add("radio", text, isSelected, setSelected) end
+    function d:CreateButton(text, onClick) return add("button", text, onClick) end
+    function d:CreateTitle(text) return add("title", text) end
+    function d:CreateDivider() return add("divider") end
+    return d
+end
+local function find(d, text)
+    for _, item in ipairs(d.items) do
+        if item.text == text then return item end
+        local deeper = find(item, text)
+        if deeper then return deeper end
+    end
+end
+
+MENU_MODIFIERS = {}
+Menu = { ModifyMenu = function(tag, fn) MENU_MODIFIERS[tag] = fn end }
+CONTEXT_MENUS = {}
+MenuUtil = { CreateContextMenu = function(owner, gen)
+    local d = description()
+    gen(owner, d)
+    CONTEXT_MENUS[#CONTEXT_MENUS + 1] = d
+end }
+
+SETTINGS = {}
+local category = { GetID = function() return 77 end }
+Settings = {
+    VarType = { Boolean = "boolean", String = "string", Number = "number" },
+    RegisterVerticalLayoutCategory = function(name) category.name = name; return category, { AddInitializer = function() end } end,
+    RegisterProxySetting = function(cat, variable, varType, name, default, get, set)
+        check(cat == category, "setting in another category")
+        check(type(variable) == "string" and type(name) == "string" and type(get) == "function" and type(set) == "function", "bad setting", variable)
+        check(type(default) == varType, "default of", variable, "is", type(default), "not", varType)
+        local s = { variable = variable, get = get, set = set }
+        SETTINGS[variable] = s
+        return s
+    end,
+    CreateCheckbox = function(_, s) check(type(s.get()) == "boolean", s.variable, "not a boolean") end,
+    CreateSlider = function(_, s, options) check(type(s.get()) == "number" and options, s.variable) end,
+    CreateDropdown = function(_, s, options)
+        local data = options()
+        check(#data == 6, "dropdown entries", #data)
+        check(type(s.get()) == "string", s.variable)
+    end,
+    CreateSliderOptions = function(low, high) return { low = low, high = high, SetLabelFormatter = function() end } end,
+    CreateControlTextContainer = function()
+        local data = {}
+        return { Add = function(_, value, label) check(type(label) == "string", "label for", value); data[#data + 1] = value end,
+                 GetData = function() return data end }
+    end,
+    RegisterAddOnCategory = function(cat) category.registered = true end,
+    OpenToCategory = function(id) OPENED = id end,
+}
+MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
+CreateSettingsListSectionHeaderInitializer = function(text) check(type(text) == "string", "header"); return {} end
+
+---------------------------------------------------------------- the game's recipe list
+-- A tree node and data provider behaving as TreeListDataProvider.lua's: Insert sorts and
+-- invalidates, Remove invalidates unless told not to, events reach registered callbacks.
+local Node = {}
+Node.__index = Node
+local function newNode(dp, parent, data) return setmetatable({ nodes = {}, dataProvider = dp, parent = parent, data = data }, Node) end
+function Node:GetNodes() return self.nodes end
+function Node:GetData() return self.data end
+function Node:Insert(data)
+    local node = newNode(self.dataProvider, self, data)
+    table.insert(self.nodes, node)
+    self.dataProvider:Invalidate()
+    self:Sort()
+    return node
+end
+function Node:Remove(node, skip)
+    for i, n in ipairs(self.nodes) do
+        if n == node then
+            table.remove(self.nodes, i)
+            if not skip then self.dataProvider:Invalidate() end
+            return n
+        end
+    end
+end
+function Node:SetSortComparator(cmp, _, skipSort) self.sortComparator = cmp; if not skipSort then self:Sort() end end
+function Node:HasSortComparator() return self.sortComparator ~= nil end
+function Node:Sort()
+    if self.sortComparator then
+        table.sort(self.nodes, self.sortComparator)
+        self.dataProvider:TriggerEvent("OnSort")
+    end
+end
+function Node:SetCollapsed(c, _, skip) self.collapsed = c; if not skip then self.dataProvider:Invalidate() end end
+function Node:IsCollapsed() return self.collapsed == true end
+
+local DP = {}
+DP.__index = DP
+local function newDP()
+    local dp = setmetatable({ callbacks = { OnSizeChanged = {}, OnSort = {} } }, DP)
+    dp.node = newNode(dp, nil, nil)
+    return dp
+end
+function DP:GetRootNode() return self.node end
+function DP:GetChildrenNodes() return self.node.nodes end
+function DP:RegisterCallback(event, fn, owner) self.callbacks[event][owner] = fn end
+function DP:UnregisterCallback(event, owner) self.callbacks[event][owner] = nil end
+function DP:TriggerEvent(event) for owner, fn in pairs(self.callbacks[event]) do fn(owner) end end
+function DP:Invalidate() self:TriggerEvent("OnSizeChanged") end
+function DP:Walk(fn, skipCollapsed)
+    local function go(node)
+        for _, child in ipairs(node.nodes) do
+            fn(child)
+            if not (skipCollapsed and child:IsCollapsed()) then go(child) end
+        end
+    end
+    go(self.node)
+end
+function DP:IsEmpty() local n = 0; self:Walk(function() n = n + 1 end); return n == 0 end
+
+-- Blizzard_Professions.lua's sort order, written out again.
+local function sortRoot(a, b)
+    local da, db = a:GetData(), b:GetData()
+    if da.group ~= db.group then return da.group < db.group end
+    local ca, cb = da.categoryInfo, db.categoryInfo
+    if ca.uiOrder ~= cb.uiOrder then return ca.uiOrder < cb.uiOrder end
+    return ca.name < cb.name
+end
+local function sortCategory(a, b)
+    local da, db = a:GetData(), b:GetData()
+    local ca, cb = da.categoryInfo, db.categoryInfo
+    if ca or cb then
+        if ca and not cb then return true end
+        if cb and not ca then return false end
+        if ca.uiOrder ~= cb.uiOrder then return ca.uiOrder < cb.uiOrder end
+        return ca.name < cb.name
+    end
+    if da.order ~= db.order then return da.order < db.order end
+    local ra, rb = da.recipeInfo, db.recipeInfo
+    if ra.difficulty ~= rb.difficulty then return ra.difficulty < rb.difficulty end
+    if ra.maxTrivialLevel ~= rb.maxTrivialLevel then return ra.maxTrivialLevel > rb.maxTrivialLevel end
+    return ra.name < rb.name
+end
+
+-- A scroll box as ScrollBox.lua's: a data change updates at once; each update releases the
+-- frames and acquires one per shown node from a pool per template, as the list's factory picks it.
+ScrollBoxListMixin = { Event = { OnAcquiredFrame = "OnAcquiredFrame", OnReleasedFrame = "OnReleasedFrame" } }
+local function newScrollBox()
+    local box = { callbacks = { OnAcquiredFrame = {}, OnReleasedFrame = {} }, pools = {}, frames = {}, updates = 0 }
+    local view = { box = box }
+    function view:AttachDataProviderCallbacks()
+        self.dataProvider:RegisterCallback("OnSizeChanged", function() box:FullUpdate() end, self)
+        self.dataProvider:RegisterCallback("OnSort", function() box:FullUpdate() end, self)
+    end
+    function view:DetachDataProviderCallbacks()
+        self.dataProvider:UnregisterCallback("OnSizeChanged", self)
+        self.dataProvider:UnregisterCallback("OnSort", self)
+    end
+    box.view = view
+    function box:GetView() return view end
+    function box:GetDataProvider() return view.dataProvider end
+    function box:RegisterCallback(event, fn, owner) check(owner, "callback without owner"); self.callbacks[event][owner] = fn end
+    function box:Trigger(event, ...) for owner, fn in pairs(self.callbacks[event]) do fn(owner, ...) end end
+    function box:SetDataProvider(dp)
+        if view.dataProvider then view:DetachDataProviderCallbacks() end
+        view.dataProvider = dp
+        view:AttachDataProviderCallbacks()
+        self:FullUpdate()
+    end
+    function box:FullUpdate()
+        self.updates = self.updates + 1
+        for _, f in ipairs(self.frames) do
+            self:Trigger("OnReleasedFrame", f, f.node)
+            f._shown = false
+            table.insert(self.pools[f.template], f)
+        end
+        self.frames = {}
+        view.dataProvider:Walk(function(node)
+            local d = node:GetData()
+            local template
+            if d.categoryInfo then template = "category"
+            elseif d.recipeInfo then template = "recipe"
+            elseif d.isDivider then template = "divider"
+            else template = "Frame" end
+            local extent = (d.recipeInfo and 20) or (d.categoryInfo and 25) or d.dividerHeight
+                or (d.topPadding and 1) or (d.bottomPadding and 10)
+            check(extent, "no extent for an element")
+            self.pools[template] = self.pools[template] or {}
+            local f = table.remove(self.pools[template])
+            local new = f == nil
+            if new then f = CreateFrame("Frame", nil, nil); f.template = template end
+            f.node, f._shown = node, true
+            self.frames[#self.frames + 1] = f
+            self:Trigger("OnAcquiredFrame", f, node, new)
+        end, true)
+    end
+    return box
+end
+
+local function buildProfessionsFrame()
+    local frame = CreateFrame("Frame", "ProfessionsFrame", UIParent)
+    if MODE == "fallback" then return frame end
+    local page = CreateFrame("Frame", nil, frame)
+    frame.CraftingPage = page
+    local list = CreateFrame("Frame", nil, page)
+    page.RecipeList = list
+    list.ScrollBox = newScrollBox()
+    list.SearchBox = CreateFrame("EditBox", nil, list)
+    list.SearchBox._text = ""
+    list.NoResultsText = list:CreateFontString()
+    page.collapses = {}
+    function page:GetCollapses() return self.collapses end
+    -- What GenerateCraftingDataProvider and Init do with the player's known recipes.
+    function page:Init(professionInfo)
+        self.professionInfo = professionInfo
+        local dp = newDP()
+        local root = dp:GetRootNode()
+        root:SetSortComparator(sortRoot, false, true)
+        local q = list.SearchBox:GetText() or ""
+        local cats = {}
+        for id in pairs(KNOWN) do
+            local r = C_TradeSkillUI.GetRecipeInfo(id)
+            local show = (q == "" or r.name:lower():find(q:lower(), 1, true)) and not (FILTER.makeable and id % 2 == 0)
+            if show then
+                local cat = CATS[id] or 999998
+                local node = cats[cat]
+                if not node then
+                    local info = C_TradeSkillUI.GetCategoryInfo(cat) or { categoryID = cat, name = "Cat" .. cat, uiOrder = 1 }
+                    info.group = 2
+                    node = root:Insert({ categoryInfo = info, group = 2 })
+                    node:SetSortComparator(sortCategory, false, true)
+                    if self.collapses[cat] then node:SetCollapsed(true, false, true) end
+                    node:Insert({ topPadding = true, order = -1 })
+                    node:Insert({ bottomPadding = true, order = 1 })
+                    cats[cat] = node
+                end
+                node:Insert({ recipeInfo = r, order = 0 })
+            end
+        end
+        list.ScrollBox:SetDataProvider(dp)
+        list.NoResultsText:SetShown(dp:IsEmpty())
+    end
+    return frame
+end
+
+---------------------------------------------------------------- load the addon
+local ns = {}
+for _, f in ipairs(readToc(".", ADDON)) do
+    assert(loadfile(f))(ADDON, ns)
+end
+local function fire(event, ...)
+    for _, f in pairs(registry) do
+        if f._events and f._events[event] then f._scripts.OnEvent(f, event, ...) end
+    end
+end
+
+YoMissingRecipesDB = nil
+fire("ADDON_LOADED", ADDON)
+check(type(YoMissingRecipesDB) == "table", "saved variables not set up")
+check(category.registered and category.name == ns.L["YoMissingRecipes"], "settings not registered")
+check(SETTINGS[ADDON .. "_enabled"] and SETTINGS[ADDON .. "_source"] and SETTINGS[ADDON .. "_maxDrops"], "settings missing")
+check(MENU_MODIFIERS.MENU_PROFESSIONS_FILTER, "filter menu not hooked")
+check(not ns.List.Installed(), "installed before the game's window was loaded")
+check(LOADS == 0, "data loaded before it was needed")
+
+local pf = buildProfessionsFrame()
+BLIZZARD_PROFESSIONS = true
+fire("ADDON_LOADED", "Blizzard_Professions")
+
+local D = ns.Data
+local catOf, g = {}, nil
+local function loadData()
+    D.Load()
+    g = DaylightRecipesData.tables
+    for id, row in pairs(g.Recipes) do catOf[id] = (g.ShelfSpellCats and g.ShelfSpellCats[id]) or row[6] end
+end
+local function knowUnder(line, skill)
+    local list = {}
+    for id, row in pairs(g.Recipes) do
+        if row[1] == line and (g.AutomaticRecipes[id] or (row[2][1] or 0) < skill) then list[#list + 1] = id end
+    end
+    return list
+end
+local function setProfession(line, skill, knownList)
+    PROF = { professionID = line, professionName = "Prof" .. line, skillLevel = skill, maxSkillLevel = 300 }
+    KNOWN, CATS = {}, {}
+    for _, id in ipairs(knownList) do KNOWN[id] = true; CATS[id] = catOf[id] end
+end
+
+---------------------------------------------------------------- the data addon missing
+if MODE == "nodata" then
+    PROF = { professionID = 164, professionName = "Prof164", skillLevel = 100, maxSkillLevel = 300 }
+    KNOWN = { [2660] = true }
+    pf:Show()
+    fire("TRADE_SKILL_SHOW"); pf.CraftingPage:Init(PROF); runTimers()
+    pf.CraftingPage:Init(PROF); runTimers()
+    check(#CHAT == 1 and CHAT[1]:find("DaylightRecipes_Data", 1, true), "no single warning in chat: " .. #CHAT)
+    check(ns.List.Count() == 0, "rows without data")
+    print("no data: one chat warning, no rows")
+    print("OK")
+    os.exit(0)
+end
+
+loadData()
+
+---------------------------------------------------------------- the game's list missing: the side pane
+if MODE == "fallback" then
+    setProfession(197, 150, knowUnder(197, 75))
+    pf:Show()
+    fire("TRADE_SKILL_SHOW"); runTimers()
+    check(not ns.List.Installed(), "installed into a window without a recipe list")
+    local pane = _G.YoMissingRecipesPane
+    check(pane and pane:IsShown() and pane:GetParent() == pf, "side pane not on the game's window")
+    local n = 0
+    for _, f in ipairs(registry) do if f.kind == "Button" and f.info and f:IsVisible() then n = n + 1 end end
+    check(n > 0, "no rows in the side pane")
+    print("fallback: side pane rows", n)
+    ns.Set("collapsed", true); runTimers()
+    check(pane:GetWidth() == 28, "fold width")
+    ns.Set("collapsed", false); runTimers()
+    check(pane:GetWidth() == 320, "unfold width")
+    print("OK")
+    os.exit(0)
+end
+
+---------------------------------------------------------------- the game's list
+check(ns.List.Installed(), "not installed into the game's recipe list")
+local page = pf.CraftingPage
+local box = page.RecipeList.ScrollBox
+
+local function open(line, skill)
+    setProfession(line, skill, knowUnder(line, 75))
+    pf:Show()
+    fire("TRADE_SKILL_SHOW")
+    page:Init(PROF)
+    runTimers()
+end
+
+local function ours()
+    local rows, cats = {}, {}
+    box:GetDataProvider():Walk(function(node)
+        local d = node:GetData()
+        if d.yoMissing then rows[#rows + 1] = node end
+        if d.categoryInfo and d.categoryInfo.unlearned then cats[#cats + 1] = node end
+    end)
+    return rows, cats
+end
+
+local function shownRows()
+    local out = {}
+    for _, f in ipairs(box.frames) do
+        local row = f.yoMissingRow
+        if row and row:IsShown() then
+            check(f.template == "Frame", "our row on a", f.template, "frame")
+            check(row.info == f.node:GetData().yoMissing, "row shows another recipe")
+            out[#out + 1] = row
+        end
+    end
+    for _, f in ipairs(box.frames) do
+        if not f.node:GetData().yoMissing then
+            check(not (f.yoMissingRow and f.yoMissingRow:IsShown()), "our row left on a", f.template, "frame")
+        end
+    end
+    return out
+end
+
+local function expected()
+    local read = ns.Rows.Read()
+    local now, later = ns.Rows.Pick(read, page.RecipeList.SearchBox:GetText())
+    return #now + #later
+end
+
+local total, tips = 0, 0
+for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186, 182 }) do
+    if D.HasLine(line) then
+        open(line, 150)
+        local rows, cats = ours()
+        local want = expected()
+        check(#rows == want, "profession", line, "rows", #rows, "expected", want)
+        -- After every learned recipe of its category, before the bottom padding.
+        for _, node in ipairs(rows) do
+            local siblings = node.parent.nodes
+            local seenOurs = false
+            for _, s in ipairs(siblings) do
+                local d = s:GetData()
+                if d.yoMissing then seenOurs = true end
+                if d.recipeInfo then check(not seenOurs, "a learned recipe after a missing one") end
+            end
+            check(siblings[#siblings]:GetData().bottomPadding, "bottom padding not last")
+        end
+        local shown = shownRows()
+        check(#shown == #rows, "drawn rows", #shown, "of", #rows)
+        for _, row in ipairs(shown) do
+            row:Enter()
+            check(#tipLines > 3, "short tooltip")
+            tips = tips + 1
+            check(row.label:GetText() and row.label:GetText() ~= "", "empty label")
+        end
+        total = total + #rows
+        print(string.format("profession %d: %d missing rows, %d unlearned categories", line, #rows, #cats))
+    end
+end
+check(total > 500, "too few rows overall", total)
+
+-- one profession, closely
+open(171, 150)
+local rowsBefore = #ours()
+check(rowsBefore > 0, "no alchemy rows")
+
+local updates = box.updates
+ns.List.Refresh()
+check(#ours() == rowsBefore, "refresh changed the count")
+check(box.updates - updates <= 2, "too many list updates for one refresh: " .. (box.updates - updates))
+
+page:Init(PROF); runTimers()
+check(#ours() == rowsBefore, "a rebuild by the game lost or doubled rows")
+
+page.RecipeList.SearchBox:SetText("zzzz"); page:Init(PROF); runTimers()
+check(#ours() == 0, "search zzzz kept rows")
+check(page.RecipeList.NoResultsText:IsShown(), "no-results text hidden with nothing listed")
+page.RecipeList.SearchBox:SetText("item"); page:Init(PROF); runTimers()
+local byMaterial = #ours()
+check(byMaterial > 0, "material search found nothing")
+check(not page.RecipeList.NoResultsText:IsShown(), "no-results text over our rows")
+page.RecipeList.SearchBox:SetText(""); page:Init(PROF); runTimers()
+
+FILTER.makeable = true; page:Init(PROF); runTimers()
+check(#ours() == 0, "rows while Have Materials filters")
+FILTER.makeable = false; page:Init(PROF); runTimers()
+check(#ours() == rowsBefore, "rows after the filter was cleared")
+
+-- the Filter menu
+local menu = description()
+MENU_MODIFIERS.MENU_PROFESSIONS_FILTER(nil, menu)
+local L = ns.L
+local show = find(menu, L["Show missing recipes"])
+check(show and show.kind == "checkbox" and show.isSelected() == true, "Show missing recipes checkbox")
+show.setSelected()
+check(#ours() == 0, "rows after switching off")
+check(show.isSelected() == false, "checkbox still on")
+show.setSelected()
+check(#ours() == rowsBefore, "rows after switching on")
+local counts = {}
+for _, key in ipairs(ns.Rows.SOURCES) do
+    local radio = find(menu, ns.Rows.SourceLabels()[key])
+    check(radio and radio.kind == "radio", "radio for", key)
+    radio.setSelected()
+    check(radio.isSelected(), "radio not selected", key)
+    counts[key] = #ours()
+end
+find(menu, ns.Rows.SourceLabels().all).setSelected()
+print(string.format("sources: trainer %d, vendor %d, quest %d, drop %d, unknown %d, all %d",
+    counts.trainer, counts.vendor, counts.quest, counts.drop, counts.unknown, counts.all))
+check(counts.all == rowsBefore and counts.trainer > 0 and counts.trainer < counts.all, "source counts")
+local learnable = find(menu, L["Learnable now"])
+learnable.setSelected()
+local nowOnly = #ours()
+check(nowOnly < rowsBefore, "learnable now didn't narrow")
+learnable.setSelected()
+find(menu, L["More options..."]).onClick()
+check(OPENED == 77, "options not opened")
+
+-- the Settings panel writes through the same settings
+SETTINGS[ADDON .. "_enabled"].set(false)
+check(#ours() == 0 and YoMissingRecipesDB.enabled == false, "settings panel switch")
+SETTINGS[ADDON .. "_enabled"].set(true)
+check(#ours() == rowsBefore, "settings panel switch back")
+
+-- the slash command
+SlashCmdList.YOMISSINGRECIPES("")
+check(#ours() == 0, "slash command didn't hide")
+SlashCmdList.YOMISSINGRECIPES("")
+check(#ours() == rowsBefore, "slash command didn't show")
+SlashCmdList.YOMISSINGRECIPES("options")
+
+-- a collapsed category of ours stays collapsed after the game rebuilds
+local _, cats = ours()
+check(#cats > 0, "no category of ours in alchemy")
+local catID = cats[1]:GetData().categoryInfo.categoryID
+page.collapses[catID] = true
+page:Init(PROF); runTimers()
+local stillCollapsed = false
+for _, node in ipairs(select(2, ours())) do
+    if node:GetData().categoryInfo.categoryID == catID then stillCollapsed = node:IsCollapsed() end
+end
+check(stillCollapsed, "collapse not kept")
+page.collapses[catID] = nil
+page:Init(PROF); runTimers()
+
+-- clicks: a pin, a menu of sources, a chat link
+local row = shownRows()[1]
+LASTPIN, CONTEXT_MENUS = nil, {}
+row:Click("LeftButton")
+check(LASTPIN or #CHAT > 0, "click did nothing")
+local withSources
+for _, r in ipairs(shownRows()) do
+    if #ns.Rows.Targets(r.info) > 1 then withSources = r break end
+end
+if withSources then
+    withSources:Click("RightButton")
+    check(#CONTEXT_MENUS == 1 and #CONTEXT_MENUS[1].items > 1, "right-click menu")
+    local first
+    for _, item in ipairs(CONTEXT_MENUS[1].items) do if item.kind == "button" then first = item break end end
+    LASTPIN = nil
+    first.onClick()
+    check(LASTPIN, "menu entry didn't pin")
+end
+SHIFT, INSERTED = true, nil
+row:Click("LeftButton")
+check(INSERTED, "shift-click didn't link")
+SHIFT = false
+
+-- another player's recipes
+LINKED = true; page:Init(PROF); runTimers()
+check(#ours() == 0, "rows on someone else's recipes")
+LINKED = false; page:Init(PROF); runTimers()
+
+-- NPC names from the client in its language
+if LOCALE ~= "enUS" then
+    local info = shownRows()[1].info
+    local npcID = (info.trainers[1] and info.trainers[1].npc) or (info.vendors[1] and info.vendors[1].npc)
+    for _, r in ipairs(shownRows()) do
+        npcID = npcID or (r.info.trainers[1] and r.info.trainers[1].npc) or (r.info.vendors[1] and r.info.vendors[1].npc)
+    end
+    if npcID then
+        LOCAL_NPC[npcID] = "LOCALNAME"
+        NOW = 100
+        check(D.Npc(npcID).name == "LOCALNAME", "localized NPC name not used")
+    end
+end
+
+print("tooltips", tips, "rows overall", total)
+print("OK")

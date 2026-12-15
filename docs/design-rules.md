@@ -1,0 +1,39 @@
+# Design Rules
+
+## Show It Where the Player Already Looks
+
+- Put the missing recipes inside the window the player already uses: the
+  game's own profession window and its recipe list, in the list's own style.
+  Do not open a window of its own for them.
+- Put options where the player already looks for them: the recipe list's
+  Filter menu for the common ones, and the game's Settings panel for the rest.
+- A side pane is only a fallback, for when the game's recipe list can't be
+  found.
+
+## Fit In With the Game
+
+- Follow the game's own filters and search. Missing recipes are greyed out and
+  sorted after the learned ones of their category, and hide while a filter for
+  craftable recipes is on.
+- Never break the game's secure code, and never change how its own rows
+  behave.
+
+## Every Language
+
+- Translate every text a player sees into every language the game offers.
+- Take names from the game wherever it knows them, so that they show in the
+  player's language.
+
+## Others' Work
+
+- Copy no code, data or art from other addons. Read the recipe data at run time
+  from Glowey's Recipes: Data and credit where it comes from.
+- Support for other addons' user interfaces, such as Daylight UI and
+  DaylightMogul, lives in separate compatibility addons, not in this one.
+
+## Name
+
+- The addon's name starts with `Yo` and says what it shows:
+  YoMissingRecipes.
+
+[Back to the README](../README.md)

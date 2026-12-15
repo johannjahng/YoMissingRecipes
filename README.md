@@ -1,0 +1,18 @@
+# YoMissingRecipes
+
+A World of Warcraft: Forever addon for crafters. It lists the recipes you
+haven't learned in the game's own profession window, greyed out under their
+category, and tells you who teaches or sells each one, what drops it and which
+quest gives it. A click pins the source on your map. It speaks every language
+the game does, and reads its recipe data from Glowey's Recipes: Data.
+
+<!-- TODO: add a screenshot of the recipe list with missing recipes. -->
+
+## Documents
+
+| Document                              | What it covers                                                                     |
+| ------------------------------------- | ---------------------------------------------------------------------------------- |
+| [Usage](docs/usage.md)                | What the addon shows, its options, and what it needs.                              |
+| [Design Rules](docs/design-rules.md)  | The agreed design rules.                                                           |
+| [Development](docs/development.md)    | The development environment, how to build and test, and the conventions to follow. |
+| [`AGENTS.md`](AGENTS.md)              | Instructions for coding agents.                                                    |
