@@ -27,6 +27,7 @@
 ## Author: Johann
 ## Version: 0.3.0
 ## X-License: AGPL-3.0-only
+## X-Curse-Project-ID: 1876726
 ## IconTexture: Interface\Icons\INV_Scroll_03
 ## SavedVariables: YoMissingRecipesDB
 ## OptionalDeps: TomTom, Auctionator
