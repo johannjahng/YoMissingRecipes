@@ -33,6 +33,9 @@
 
 - Copy no code, data or art from other addons. Read the recipe data at run time
   from Glowey's Recipes: Data and credit where it comes from.
+- Keep no game data of the addon's own, not even fallback names: everything it
+  shows comes from the game or from Glowey's Recipes: Data at run time, so a
+  game update needs only those to follow it.
 - Support for other addons' user interfaces, such as Daylight UI and
   DaylightMogul, lives in separate compatibility addons, not in this one. They
   read this one's [API](api.md), YoDaylight among them.
