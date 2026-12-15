@@ -1,12 +1,16 @@
 # YoMissingRecipes
 
+<img src="docs/media/logo.webp" alt="YoMissingRecipes logo" width="160" align="right">
+
 A World of Warcraft: Forever addon for crafters. It lists the recipes you
 haven't learned in the game's own profession window, greyed out under their
 category, and tells you who teaches or sells each one, what drops it and which
 quest gives it. A click pins the source on your map. It speaks every language
 the game does, and brings its own recipe data, from Glowey's Recipes: Data.
 
-<!-- TODO: add a screenshot of the recipe list with missing recipes. -->
+| Before                                               | After                                                                                                                                         |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![The game's Cooking window](docs/media/before.webp) | ![The same window with YoMissingRecipes: the missing recipes greyed out with the skill they need, and its Filter menu](docs/media/after.webp) |
 
 ## Documents
 
