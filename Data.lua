@@ -102,16 +102,9 @@ local function safe(fn, ...)
     if ok then return a, b, c end
 end
 
--- The specializations' spells (Data/Specs.lua's keys), named for when the client has no name.
-local SPEC_NAMES = {
-    [9788] = "Armorsmith", [9787] = "Weaponsmith",
-    [10656] = "Dragonscale Leatherworking", [10658] = "Elemental Leatherworking", [10660] = "Tribal Leatherworking",
-    [20219] = "Gnomish Engineer", [20222] = "Goblin Engineer",
-}
-
 function Data.RecipeName(recipe)
     local name = str(safe(C_Spell and C_Spell.GetSpellName, recipe)) or str(safe(rawget(_G, "GetSpellInfo"), recipe))
-    return name or (type(T.RecipeNames) == "table" and str(T.RecipeNames[recipe])) or SPEC_NAMES[recipe] or ("#" .. recipe)
+    return name or (type(T.RecipeNames) == "table" and str(T.RecipeNames[recipe])) or ("#" .. recipe)
 end
 
 function Data.ItemName(item)
