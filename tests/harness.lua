@@ -5,10 +5,10 @@
 -- command.
 --
 -- usage, from the repository root:
---   luajit tests/harness.lua <DaylightRecipes_Data dir> [locale] [faction] [mode]
+--   luajit tests/harness.lua YoMissingRecipes_Data [locale] [faction] [mode]
 -- mode: "fallback" (the game's list isn't there: the side pane), "nodata" (the data addon missing)
 
-local dataDir = assert(arg[1], "usage: luajit tests/harness.lua <DaylightRecipes_Data dir> [locale] [faction] [mode]")
+local dataDir = assert(arg[1], "usage: luajit tests/harness.lua <YoMissingRecipes_Data dir> [locale] [faction] [mode]")
 LOCALE, FACTION = arg[2] or "zhTW", arg[3] or "Horde"
 local MODE = arg[4]
 local ADDON = "YoMissingRecipes"
@@ -224,12 +224,12 @@ C_AddOns = {
     end,
     IsAddOnLoaded = function(name) return name == "Blizzard_Professions" and BLIZZARD_PROFESSIONS end,
     LoadAddOn = function(name)
-        check(name == "DaylightRecipes_Data", "unexpected LoadAddOn", tostring(name))
+        check(name == "YoMissingRecipes_Data", "unexpected LoadAddOn", tostring(name))
         LOADS = LOADS + 1
         if MODE == "nodata" then return false, "MISSING" end
         local ns2 = {}
-        for _, f in ipairs(readToc(dataDir, "DaylightRecipes_Data")) do
-            assert(loadfile(dataDir .. "/" .. f))("DaylightRecipes_Data", ns2)
+        for _, f in ipairs(readToc(dataDir, "YoMissingRecipes_Data")) do
+            assert(loadfile(dataDir .. "/" .. f))("YoMissingRecipes_Data", ns2)
         end
         return true
     end,
@@ -488,7 +488,7 @@ local D = ns.Data
 local catOf, g = {}, nil
 local function loadData()
     D.Load()
-    g = DaylightRecipesData.tables
+    g = YoMissingRecipesData.tables
     for id, row in pairs(g.Recipes) do catOf[id] = (g.ShelfSpellCats and g.ShelfSpellCats[id]) or row[6] end
 end
 local function knowUnder(line, skill)
@@ -511,7 +511,7 @@ if MODE == "nodata" then
     pf:Show()
     fire("TRADE_SKILL_SHOW"); pf.CraftingPage:Init(PROF); runTimers()
     pf.CraftingPage:Init(PROF); runTimers()
-    check(#CHAT == 1 and CHAT[1]:find("DaylightRecipes_Data", 1, true), "no single warning in chat: " .. #CHAT)
+    check(#CHAT == 1 and CHAT[1]:find("YoMissingRecipes_Data", 1, true), "no single warning in chat: " .. #CHAT)
     check(ns.List.Count() == 0, "rows without data")
     print("no data: one chat warning, no rows")
     print("OK")

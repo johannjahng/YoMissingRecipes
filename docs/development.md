@@ -13,8 +13,6 @@ branch `forever`, especially `Blizzard_Professions` and
 
 - World of Warcraft: Forever, the modern client (Interface 16001), to try the
   addon in the game.
-- Glowey's Recipes: Data (`DaylightRecipes_Data`), the recipe data, installed in
-  the game's `AddOns` folder. The tests read it from there.
 - [LuaJIT](https://luajit.org/) 2.1, for the tests.
 - [uv](https://docs.astral.sh/uv/), whose `uvx` runs the Markdown formatter
   rumdl.
@@ -25,22 +23,25 @@ Run these from the repository root. `<AddOns>` stands for the game's
 `_forever_\Interface\AddOns` folder.
 
 - `luajit tests/locales.lua`: checks the translations.
-- `luajit tests/harness.lua "<AddOns>/DaylightRecipes_Data" zhTW Horde`: the
-  headless test of the addon. The arguments after the data folder are the game
-  language, the faction and an optional mode: `fallback` takes the game's
-  recipe list away so that the side pane shows, and `nodata` takes the data
-  addon away.
+- `luajit tests/harness.lua YoMissingRecipes_Data zhTW Horde`: the headless
+  test of the addon, with the data addon in `YoMissingRecipes_Data`. The
+  arguments after the data folder are the game language, the faction and an
+  optional mode: `fallback` takes the game's recipe list away so that the side
+  pane shows, and `nodata` takes the data addon away.
 - `uvx rumdl@0.4.2 fmt .` and `uvx rumdl@0.4.2 check .`: format and check the
   Markdown files.
 
-To try the addon in the game, link its folder into `<AddOns>` once, then
-`/reload` in the game after each change. In PowerShell:
+To try the addon in the game, link its folder and its data addon's folder into
+`<AddOns>` once, then `/reload` in the game after each change. The game finds
+addons only at the top of `<AddOns>`, so the data addon needs a link of its
+own. In PowerShell:
 
 ```powershell
 New-Item -ItemType Junction -Path "<AddOns>\YoMissingRecipes" -Target "<repository>"
+New-Item -ItemType Junction -Path "<AddOns>\YoMissingRecipes_Data" -Target "<repository>\YoMissingRecipes_Data"
 ```
 
-To try a worktree, point the link at the worktree instead, and back again when
+To try a worktree, point the links at the worktree instead, and back again when
 you are done.
 
 ## Testing Instructions
@@ -83,7 +84,8 @@ you are done.
   only where the code truly needs it, such as an odd-looking workaround that
   someone could break while refactoring without knowing why it is there.
 - Indent with four spaces. Keep everything `local` or in `ns`; the only
-  globals are `YoMissingRecipesDB` and the side pane's frame name.
+  globals are `YoMissingRecipesDB` and the side pane's frame name, and the data
+  addon's `YoMissingRecipesData`.
 - Every text a player sees goes through `L["..."]`, keyed by its English text.
   When you add or change one, add it to every file in `Locales/` and run
   `luajit tests/locales.lua`.
@@ -175,8 +177,8 @@ not logs: write them as sentences and translate them.
   such as `https://github.com/<owner>/<repo>/compare/v1.0.1...v1.0.2`.
 - Attach what the release ships, such as built programs, and say which
   systems each file is for.
-- Raise `## Version` in `YoMissingRecipes.toc` in the release's own commit.
-  On CurseForge, list Glowey's Recipes as a required dependency: the addon
-  shows nothing without its data.
+- Raise `## Version` in `YoMissingRecipes.toc` and
+  `YoMissingRecipes_Data/YoMissingRecipes_Data.toc` in the release's own
+  commit. The two always ship together.
 
 [Back to the README](../README.md)

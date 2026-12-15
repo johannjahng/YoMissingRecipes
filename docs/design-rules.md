@@ -31,11 +31,14 @@
 
 ## Others' Work
 
-- Copy no code, data or art from other addons. Read the recipe data at run time
-  from Glowey's Recipes: Data and credit where it comes from.
-- Keep no game data of the addon's own, not even fallback names: everything it
-  shows comes from the game or from Glowey's Recipes: Data at run time, so a
-  game update needs only those to follow it.
+- Copy no code, data or art from other addons, with one exception: the recipe
+  data. It ships in YoMissingRecipes: Data, a load-on-demand addon in the same
+  download, which holds Glowey's Recipes: Data's files copied unchanged, with
+  their license and notices. Players need no other addon for it, and Glowey's
+  Recipes' own interface never comes with it. Credit where the data comes from.
+- Keep no game data in the addon's own code, not even fallback names:
+  everything it shows comes from the game or from YoMissingRecipes: Data at run
+  time, so a game update needs only the data to follow it.
 - Support for other addons' user interfaces, such as Daylight UI and
   DaylightMogul, lives in separate compatibility addons, not in this one. They
   read this one's [API](api.md), YoDaylight among them.

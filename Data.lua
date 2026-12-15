@@ -1,13 +1,16 @@
--- Read at run time from Glowey's Recipes: Data (DaylightRecipes_Data, GPL-3.0, load-on-demand),
--- whose global DaylightRecipesData = { format = 1, tables = { ... } } its README.md describes.
--- Its names are English; the client's localized names win wherever the client has them.
+-- Read at run time from YoMissingRecipes: Data (YoMissingRecipes_Data, GPL-3.0-only,
+-- load-on-demand), which ships with this addon and holds Glowey's Recipes: Data's files, copied
+-- unchanged. Its global YoMissingRecipesData = { format = 1, tables = { ... } } holds the tables
+-- that docs/recipe-data.md describes. Its names are English; the client's localized names win
+-- wherever the client has them.
 
 local _, ns = ...
 
 local Data = {}
 ns.Data = Data
 
-local DATA_ADDON = "DaylightRecipes_Data"
+local DATA_ADDON = "YoMissingRecipes_Data"
+local DATA_GLOBAL = "YoMissingRecipesData"
 local FORMAT = 1
 
 local T            -- the data's tables, once loaded
@@ -53,7 +56,7 @@ end
 function Data.Load()
     if T then return true end
     if Data.problem then return false, Data.problem end
-    local g = rawget(_G, "DaylightRecipesData")
+    local g = rawget(_G, DATA_GLOBAL)
     if g == nil then
         local load = (C_AddOns and C_AddOns.LoadAddOn) or rawget(_G, "LoadAddOn")
         if type(load) ~= "function" then
@@ -61,7 +64,7 @@ function Data.Load()
             return false, Data.problem
         end
         local ok, _, reason = pcall(load, DATA_ADDON)
-        g = rawget(_G, "DaylightRecipesData")
+        g = rawget(_G, DATA_GLOBAL)
         if g == nil then
             Data.problem = (ok and str(reason)) or "MISSING"
             return false, Data.problem

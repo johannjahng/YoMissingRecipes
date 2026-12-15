@@ -71,9 +71,9 @@ L["Only recipes your skill is high enough to learn."] = "현재 숙련도로 배
 L["Recipes with no known source"] = "출처를 알 수 없는 제조법"
 L["The other faction's NPCs"] = "상대 진영 NPC"
 
-L["Glowey's Recipes: Data (DaylightRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
-    "Glowey's Recipes: Data (DaylightRecipes_Data)가 꺼져 있습니다. 애드온 목록에서 켜 주세요. 배우지 않은 제조법 정보는 여기서 가져옵니다."
-L["Glowey's Recipes: Data (DaylightRecipes_Data) isn't installed. It comes with Glowey's Recipes, and the missing recipes come from it."] =
-    "Glowey's Recipes: Data (DaylightRecipes_Data)가 설치되어 있지 않습니다. Glowey's Recipes에 포함되어 있으며, 배우지 않은 제조법 정보는 여기서 가져옵니다."
-L["Glowey's Recipes: Data has changed its format. Update YoMissingRecipes."] =
-    "Glowey's Recipes: Data의 형식이 바뀌었습니다. YoMissingRecipes를 업데이트해 주세요."
+L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
+    "YoMissingRecipes: Data (YoMissingRecipes_Data)가 꺼져 있습니다. 애드온 목록에서 켜 주세요. 배우지 않은 제조법 정보는 여기서 가져옵니다."
+L["YoMissingRecipes: Data (YoMissingRecipes_Data) isn't installed. It comes with YoMissingRecipes: install YoMissingRecipes again."] =
+    "YoMissingRecipes: Data (YoMissingRecipes_Data)가 설치되어 있지 않습니다. YoMissingRecipes에 포함되어 있으니 YoMissingRecipes를 다시 설치해 주세요."
+L["YoMissingRecipes: Data is from another version. Install YoMissingRecipes again."] =
+    "YoMissingRecipes: Data의 버전이 다릅니다. YoMissingRecipes를 다시 설치해 주세요."

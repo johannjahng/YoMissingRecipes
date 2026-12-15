@@ -14,9 +14,11 @@ quests and drops. Clicking a recipe pins its nearest source on the map. When
 the game's recipe list can't be found, a side pane on the profession window
 shows the same recipes instead.
 
-The recipe and source data are read at run time from the separate addon
-Glowey's Recipes: Data (`DaylightRecipes_Data`). This addon ships no recipe
-data of its own.
+The recipe and source data ship in a second, load-on-demand addon in the same
+download: YoMissingRecipes: Data (`YoMissingRecipes_Data/`), which holds
+Glowey's Recipes: Data's files, copied unchanged under their GPL-3.0-only
+license (see [Recipe Data](docs/recipe-data.md)). Players need no other addon
+for it.
 
 It is for players in every game language, so every text a player sees is
 translated.
@@ -27,8 +29,8 @@ translated.
 - `Locales/`: the translations. `enUS.lua` makes `ns.L`, which returns the
   English key for any text not translated; every other file fills it for one
   game language (`esES.lua` also serves `esMX`).
-- `Data.lua`: reads `DaylightRecipes_Data` and the player's known recipes, and
-  answers what is missing and where to get it.
+- `Data.lua`: loads `YoMissingRecipes_Data`, reads it and the player's known
+  recipes, and answers what is missing and where to get it.
 - `Rows.lua`: what one missing recipe shows: its name, colours, summary line,
   tooltip, clicks, filters and search.
 - `Waypoint.lua`: map pins, through the game's waypoint and TomTom.
@@ -43,15 +45,22 @@ translated.
 - `Core.lua`: events and wiring.
 - `tests/`: headless tests run with LuaJIT (see
   [Development](docs/development.md)).
+- `YoMissingRecipes_Data/`: the data addon. `Data/` and `LICENSE.md` are
+  Glowey's Recipes: Data's; the `.toc` and `Export.lua` are this repository's
+  own (see [Recipe Data](docs/recipe-data.md)).
 
 ### What Not to Touch
 
 - Do not edit vendored code, such as Git submodules and third-party
   directories. Change it upstream and update the pinned version instead.
+- Do not edit the files in `YoMissingRecipes_Data/Data/` or
+  `YoMissingRecipes_Data/LICENSE.md`: they are Glowey's Recipes: Data's, copied
+  unchanged. Update them as [Recipe Data](docs/recipe-data.md) says.
 - Do not edit `LICENSE`; it is the text of the GNU AGPL v3 as published.
-- Do not copy code, data or art from other addons into this repository. Daylight
-  UI, DaylightMogul and Glowey's Recipes are All Rights Reserved; Glowey's
-  Recipes: Data is GPL-3.0 and is only read at run time.
+- Do not copy code, data or art from other addons into this repository, except
+  Glowey's Recipes: Data's files in `YoMissingRecipes_Data/`. Daylight UI,
+  DaylightMogul and Glowey's Recipes itself are All Rights Reserved; only
+  Glowey's Recipes: Data is free software (GPL-3.0-only).
 - Do not add support for other addons' user interfaces, such as Daylight UI or
   DaylightMogul, here. That belongs in separate compatibility addons, such as
   YoDaylight.

@@ -3,12 +3,13 @@
 ## What You Need
 
 - World of Warcraft: Forever.
-- Glowey's Recipes: Data (`DaylightRecipes_Data`), which comes with Glowey's
-  Recipes. YoMissingRecipes reads all its recipe and source data from it, and
-  shows nothing without it. The data addon only has to be enabled in the
-  AddOns list; Glowey's Recipes itself may be turned off.
 - Optional: TomTom, for an arrow to the pinned source, and Auctionator, for
   the recipe's auction house price.
+
+The recipe and source data come in the same download, as a second addon:
+YoMissingRecipes: Data (`YoMissingRecipes_Data`). Keep both turned on in the
+AddOns list. The game doesn't load the data at login; YoMissingRecipes loads it
+the first time you open a profession. You don't need Glowey's Recipes.
 
 ## Where the Recipes Show
 
@@ -69,9 +70,13 @@ language. An NPC's name may show in English until the game has seen it.
 
 ## Data and Credits
 
-The recipe and source data come from Glowey's Recipes: Data (GPL-3.0), which
-credits ForeverRecipes by Ismail, ForeverDB.net, Polestar, QuestieDB and
-Efficient Games (CC BY 4.0). YoMissingRecipes reads it when you first open a
-profession and copies none of it.
+The recipe and source data are Glowey's Recipes: Data by Glowey, under the GNU
+GPL version 3 only, copied unchanged into YoMissingRecipes: Data. It holds data
+from ForeverRecipes by Ismail (GPL-3.0), Polestar by the Polestar authors
+(GPL-3.0), QuestieDB by the Questie team (used under the GPLv3 terms the
+Questie team offers), CMaNGOS classic-db (GPL-3.0), and Efficient Games
+(<https://efficient.games>), licensed under CC BY 4.0. Data from ForeverDB.net
+(<https://foreverdb.net>). `YoMissingRecipes_Data/LICENSE.md` says whose each
+file is.
 
 [Back to the README](../README.md)

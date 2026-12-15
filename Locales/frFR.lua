@@ -71,9 +71,9 @@ L["Only recipes your skill is high enough to learn."] = "Seulement les recettes 
 L["Recipes with no known source"] = "Recettes sans source connue"
 L["The other faction's NPCs"] = "PNJ de l'autre faction"
 
-L["Glowey's Recipes: Data (DaylightRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
-    "Glowey's Recipes: Data (DaylightRecipes_Data) est désactivé. Activez-le dans la liste des addons : les recettes manquantes en proviennent."
-L["Glowey's Recipes: Data (DaylightRecipes_Data) isn't installed. It comes with Glowey's Recipes, and the missing recipes come from it."] =
-    "Glowey's Recipes: Data (DaylightRecipes_Data) n'est pas installé. Il est fourni avec Glowey's Recipes, et les recettes manquantes en proviennent."
-L["Glowey's Recipes: Data has changed its format. Update YoMissingRecipes."] =
-    "Le format de Glowey's Recipes: Data a changé. Mettez à jour YoMissingRecipes."
+L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
+    "YoMissingRecipes: Data (YoMissingRecipes_Data) est désactivé. Activez-le dans la liste des addons : les recettes manquantes en proviennent."
+L["YoMissingRecipes: Data (YoMissingRecipes_Data) isn't installed. It comes with YoMissingRecipes: install YoMissingRecipes again."] =
+    "YoMissingRecipes: Data (YoMissingRecipes_Data) n'est pas installé. Il est fourni avec YoMissingRecipes : réinstallez YoMissingRecipes."
+L["YoMissingRecipes: Data is from another version. Install YoMissingRecipes again."] =
+    "YoMissingRecipes: Data provient d'une autre version. Réinstallez YoMissingRecipes."

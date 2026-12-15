@@ -29,8 +29,8 @@
 ## X-License: AGPL-3.0-only
 ## IconTexture: Interface\Icons\INV_Scroll_03
 ## SavedVariables: YoMissingRecipesDB
-## OptionalDeps: DaylightRecipes_Data, TomTom, Auctionator
-## X-Credits: Recipe and source data are read at run time from Glowey's Recipes: Data (DaylightRecipes_Data, GPL-3.0), which ships with Glowey's Recipes: ForeverRecipes by Ismail, ForeverDB.net, Polestar, QuestieDB and Efficient Games (CC BY 4.0). None of it is copied into this addon.
+## OptionalDeps: TomTom, Auctionator
+## X-Credits: Recipe and source data ship in YoMissingRecipes: Data (YoMissingRecipes_Data, GPL-3.0-only), which holds Glowey's Recipes: Data's files by Glowey, copied unchanged: ForeverRecipes by Ismail, Polestar, QuestieDB, CMaNGOS classic-db and Efficient Games (CC BY 4.0). Data from ForeverDB.net (https://foreverdb.net).
 
 Locales\enUS.lua
 Locales\deDE.lua

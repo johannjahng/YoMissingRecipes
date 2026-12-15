@@ -96,12 +96,12 @@ end
 
 function Rows.Problem(why)
     if why == "DISABLED" or why == "DEMAND_LOADED" then
-        return L["Glowey's Recipes: Data (DaylightRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."]
+        return L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."]
     end
     if why == "FORMAT" then
-        return L["Glowey's Recipes: Data has changed its format. Update YoMissingRecipes."]
+        return L["YoMissingRecipes: Data is from another version. Install YoMissingRecipes again."]
     end
-    return L["Glowey's Recipes: Data (DaylightRecipes_Data) isn't installed. It comes with Glowey's Recipes, and the missing recipes come from it."]
+    return L["YoMissingRecipes: Data (YoMissingRecipes_Data) isn't installed. It comes with YoMissingRecipes: install YoMissingRecipes again."]
 end
 
 -- Returns { prof, items }, or nil, why, prof, retry, dataProblem.

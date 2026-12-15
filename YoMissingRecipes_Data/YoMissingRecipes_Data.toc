@@ -1,0 +1,48 @@
+## Interface: 16001
+## Title: YoMissingRecipes: Data
+## Title-zhTW: Yo 未學配方：資料
+## Title-zhCN: Yo 未学配方：数据
+## Notes: The recipe and source data YoMissingRecipes reads, from Glowey's Recipes: Data. YoMissingRecipes loads it itself when you open a profession; keep it turned on.
+## Notes-deDE: Die Rezept- und Quelldaten, die YoMissingRecipes liest, aus Glowey's Recipes: Data. YoMissingRecipes lädt sie selbst, wenn du einen Beruf öffnest; lass es aktiviert.
+## Notes-esES: Los datos de recetas y fuentes que lee YoMissingRecipes, de Glowey's Recipes: Data. YoMissingRecipes los carga por sí mismo al abrir una profesión; déjalo activado.
+## Notes-esMX: Los datos de recetas y fuentes que lee YoMissingRecipes, de Glowey's Recipes: Data. YoMissingRecipes los carga por sí mismo al abrir una profesión; déjalo activado.
+## Notes-frFR: Les données de recettes et de sources que lit YoMissingRecipes, issues de Glowey's Recipes: Data. YoMissingRecipes les charge lui-même quand vous ouvrez un métier ; laissez-le activé.
+## Notes-itIT: I dati di ricette e fonti che YoMissingRecipes legge, da Glowey's Recipes: Data. YoMissingRecipes li carica da sé quando apri una professione; lascialo attivo.
+## Notes-koKR: YoMissingRecipes가 읽는 제조법과 획득처 데이터로, Glowey's Recipes: Data에서 가져왔습니다. 전문 기술 창을 열 때 YoMissingRecipes가 직접 불러오니 켜 두세요.
+## Notes-ptBR: Os dados de receitas e fontes que o YoMissingRecipes lê, do Glowey's Recipes: Data. O YoMissingRecipes os carrega sozinho ao abrir uma profissão; deixe-o ativado.
+## Notes-ruRU: Данные о рецептах и их источниках для YoMissingRecipes, взятые из Glowey's Recipes: Data. YoMissingRecipes сам загружает их, когда вы открываете профессию; не отключайте его.
+## Notes-zhCN: “Yo 未学配方”读取的配方与来源数据，取自 Glowey's Recipes: Data。打开专业窗口时由“Yo 未学配方”自行加载，请保持启用。
+## Notes-zhTW: 「Yo 未學配方」讀取的配方與來源資料，取自 Glowey's Recipes: Data。打開專業視窗時由「Yo 未學配方」自行載入，請保持啟用。
+## Category: Professions
+## Category-deDE: Berufe
+## Category-esES: Profesiones
+## Category-esMX: Profesiones
+## Category-frFR: Métiers
+## Category-itIT: Professioni
+## Category-koKR: 전문 기술
+## Category-ptBR: Profissões
+## Category-ruRU: Профессии
+## Category-zhCN: 专业
+## Category-zhTW: 專業
+## Group: YoMissingRecipes
+## Author: Johann
+## Version: 0.3.0
+## X-License: GPL-3.0-only
+## X-Credits: The files in Data are Glowey's Recipes: Data's by Glowey (GPL-3.0-only), copied unchanged: recipe, source and NPC data from ForeverRecipes by Ismail (GPL-3.0), built from ForeverDB.app and CMaNGOS Classic DB; recipe sources, reputation and NPC places from Polestar by the Polestar authors (GPL-3.0); source corrections and NPC places from QuestieDB by the Questie team (used under the GPLv3 terms the Questie team offers); limited vendor stock and NPC reputation factions from CMaNGOS classic-db (GPL-3.0). Data from ForeverDB.net (https://foreverdb.net). Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0. LICENSE.md says whose each file is.
+## IconTexture: Interface\Icons\INV_Scroll_03
+## LoadOnDemand: 1
+
+Data\Recipes.lua
+Data\Sources.lua
+Data\Client.lua
+Data\Fixes.lua
+Data\Npcs.lua
+Data\Polestar.lua
+Data\Corrections.lua
+Data\VendorLimited.lua
+Data\Specs.lua
+Data\ForeverDB.lua
+Data\NpcFactions.lua
+Data\EGLink.lua
+Data\Shelves.lua
+Export.lua

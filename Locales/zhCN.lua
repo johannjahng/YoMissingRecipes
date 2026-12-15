@@ -72,9 +72,9 @@ L["Only recipes your skill is high enough to learn."] = "只显示你目前的�
 L["Recipes with no known source"] = "来源不明的配方"
 L["The other faction's NPCs"] = "敌对阵营的 NPC"
 
-L["Glowey's Recipes: Data (DaylightRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
-    "Glowey's Recipes: Data（DaylightRecipes_Data）被禁用了。请在插件列表中启用它：未学配方的数据来自它。"
-L["Glowey's Recipes: Data (DaylightRecipes_Data) isn't installed. It comes with Glowey's Recipes, and the missing recipes come from it."] =
-    "找不到 Glowey's Recipes: Data（DaylightRecipes_Data）。它随 Glowey's Recipes 一起安装，未学配方的数据来自它。"
-L["Glowey's Recipes: Data has changed its format. Update YoMissingRecipes."] =
-    "Glowey's Recipes: Data 的数据格式变了，请更新“Yo 未学配方”。"
+L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
+    "“Yo 未学配方：数据”（YoMissingRecipes_Data）被禁用了。请在插件列表中启用它：未学配方的数据来自它。"
+L["YoMissingRecipes: Data (YoMissingRecipes_Data) isn't installed. It comes with YoMissingRecipes: install YoMissingRecipes again."] =
+    "找不到“Yo 未学配方：数据”（YoMissingRecipes_Data）。它随“Yo 未学配方”一起安装，请重新安装“Yo 未学配方”。"
+L["YoMissingRecipes: Data is from another version. Install YoMissingRecipes again."] =
+    "“Yo 未学配方：数据”的版本不对，请重新安装“Yo 未学配方”。"

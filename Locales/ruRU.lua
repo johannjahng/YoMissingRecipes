@@ -71,9 +71,9 @@ L["Only recipes your skill is high enough to learn."] = "Только рецеп
 L["Recipes with no known source"] = "Рецепты без известного источника"
 L["The other faction's NPCs"] = "НИП другой фракции"
 
-L["Glowey's Recipes: Data (DaylightRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
-    "Glowey's Recipes: Data (DaylightRecipes_Data) отключён. Включите его в списке модификаций: неизученные рецепты берутся из него."
-L["Glowey's Recipes: Data (DaylightRecipes_Data) isn't installed. It comes with Glowey's Recipes, and the missing recipes come from it."] =
-    "Glowey's Recipes: Data (DaylightRecipes_Data) не установлен. Он входит в Glowey's Recipes, и неизученные рецепты берутся из него."
-L["Glowey's Recipes: Data has changed its format. Update YoMissingRecipes."] =
-    "Формат Glowey's Recipes: Data изменился. Обновите YoMissingRecipes."
+L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
+    "YoMissingRecipes: Data (YoMissingRecipes_Data) отключён. Включите его в списке модификаций: неизученные рецепты берутся из него."
+L["YoMissingRecipes: Data (YoMissingRecipes_Data) isn't installed. It comes with YoMissingRecipes: install YoMissingRecipes again."] =
+    "YoMissingRecipes: Data (YoMissingRecipes_Data) не установлен. Он входит в YoMissingRecipes: переустановите YoMissingRecipes."
+L["YoMissingRecipes: Data is from another version. Install YoMissingRecipes again."] =
+    "YoMissingRecipes: Data от другой версии. Переустановите YoMissingRecipes."
