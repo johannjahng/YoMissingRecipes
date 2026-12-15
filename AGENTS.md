@@ -36,7 +36,10 @@ translated.
   menu's switch and filters, and whether the side pane is folded.
 - `List.lua`: the rows inside the game's recipe list, and the options in its
   Filter menu.
-- `ListView.lua` and `Pane.lua`: the fallback side pane.
+- `ListView.lua` and `Pane.lua`: the fallback side pane. Other addons build
+  the same list through the API.
+- `API.lua`: the `YoMissingRecipes` global, for other addons (see
+  [API](docs/api.md)).
 - `Core.lua`: events and wiring.
 - `tests/`: headless tests run with LuaJIT (see
   [Development](docs/development.md)).
@@ -50,7 +53,11 @@ translated.
   UI, DaylightMogul and Glowey's Recipes are All Rights Reserved; Glowey's
   Recipes: Data is GPL-3.0 and is only read at run time.
 - Do not add support for other addons' user interfaces, such as Daylight UI or
-  DaylightMogul, here. That belongs in separate compatibility addons.
+  DaylightMogul, here. That belongs in separate compatibility addons, such as
+  YoDaylight.
+- Do not change what the `YoMissingRecipes` global's functions take or return
+  without updating [API](docs/api.md): other addons depend on them. Add to it
+  rather than change it.
 
 ## Design Rules
 

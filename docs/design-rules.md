@@ -34,7 +34,8 @@
 - Copy no code, data or art from other addons. Read the recipe data at run time
   from Glowey's Recipes: Data and credit where it comes from.
 - Support for other addons' user interfaces, such as Daylight UI and
-  DaylightMogul, lives in separate compatibility addons, not in this one.
+  DaylightMogul, lives in separate compatibility addons, not in this one. They
+  read this one's [API](api.md), YoDaylight among them.
 
 ## Name
 

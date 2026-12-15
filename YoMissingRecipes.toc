@@ -49,4 +49,5 @@ Settings.lua
 List.lua
 ListView.lua
 Pane.lua
+API.lua
 Core.lua

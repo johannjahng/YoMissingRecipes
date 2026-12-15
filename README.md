@@ -14,5 +14,6 @@ the game does, and reads its recipe data from Glowey's Recipes: Data.
 | ------------------------------------- | ---------------------------------------------------------------------------------- |
 | [Usage](docs/usage.md)                | What the addon shows, its filters, and what it needs.                              |
 | [Design Rules](docs/design-rules.md)  | The agreed design rules.                                                           |
+| [API](docs/api.md)                    | The functions other addons can call, such as YoDaylight.                           |
 | [Development](docs/development.md)    | The development environment, how to build and test, and the conventions to follow. |
 | [`AGENTS.md`](AGENTS.md)              | Instructions for coding agents.                                                    |

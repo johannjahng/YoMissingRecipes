@@ -215,6 +215,13 @@ end
 LOADS = 0
 BLIZZARD_PROFESSIONS = false
 C_AddOns = {
+    GetAddOnMetadata = function(name, key)
+        check(name == ADDON, "metadata of", tostring(name))
+        for line in io.lines(ADDON .. ".toc") do
+            local value = line:gsub("\r", ""):match("^## " .. key .. ": (.+)$")
+            if value then return value end
+        end
+    end,
     IsAddOnLoaded = function(name) return name == "Blizzard_Professions" and BLIZZARD_PROFESSIONS end,
     LoadAddOn = function(name)
         check(name == "DaylightRecipes_Data", "unexpected LoadAddOn", tostring(name))
@@ -729,6 +736,63 @@ if LOCALE ~= "enUS" then
         check(D.Npc(npcID).name == "LOCALNAME", "localized NPC name not used")
     end
 end
+
+-- the API other addons read
+local Yo = YoMissingRecipes
+check(type(Yo) == "table" and Yo.version and Yo.version:match("^%d+%.%d+%.%d+$") and Yo.L == ns.L, "the YoMissingRecipes global")
+local read, _, _, retry = Yo.Read()
+check(read and read.prof.skill == 150 and retry == false, "API Read")
+local now, later = Yo.Pick(read, "")
+check(#now + #later == rowsBefore, "API Pick", #now + #later, rowsBefore)
+local some = now[1] or later[1]
+check(type(Yo.Name(some)) == "string" and Yo.Icon(some) and Yo.Summary(some), "API row texts")
+local withMats
+for _, info in ipairs(read.items) do
+    if #Yo.Materials(info) > 0 then withMats = info break end
+end
+check(withMats and type(Yo.Materials(withMats)[1]) == "string", "API Materials")
+local withCat
+for _, info in ipairs(read.items) do
+    if info.category then withCat = info break end
+end
+local catName, catOrder = Yo.Category(withCat.category)
+check(catName == "Cat" .. withCat.category and type(catOrder) == "number", "API Category")
+check(Yo.Category(nil) == nil and Yo.Category(999999) == nil, "API Category of none")
+check(Yo.Matches(some, "") and Yo.Matches(some, "  " .. string.upper(Yo.Name(some)) .. " "), "API Matches")
+check(not Yo.Matches(some, "zzzz"), "API Matches zzzz")
+check(Yo.SetSetting("source", 5) == false and Yo.SetSetting("nope", true) == false, "API took a bad setting")
+check(Yo.SetSetting("maxNpcs", 8) == false and Yo.OpenSettings == nil, "API kept a removed setting")
+local heard
+Yo.OnSettingChanged(function(key, value) heard = key .. "=" .. tostring(value) end)
+check(Yo.SetSetting("learnableOnly", true) and heard == "learnableOnly=true", "API SetSetting")
+check(Yo.GetSetting("learnableOnly") == true, "API GetSetting")
+Yo.SetSetting("learnableOnly", false)
+
+local function inside(f, root)
+    while f do
+        if f == root then return true end
+        f = f._parent
+    end
+end
+local host = CreateFrame("Frame", nil, UIParent)
+local query = ""
+local view = Yo.NewListView(host, { compact = true, searchText = function() return query end })
+local function viewRows()
+    local n = 0
+    for _, f in ipairs(registry) do
+        if f.kind == "Button" and f.info and f:IsVisible() and inside(f, view.frame) then n = n + 1 end
+    end
+    return n
+end
+view.Refresh()
+check(viewRows() == rowsBefore, "compact view rows", viewRows(), rowsBefore)
+for _, f in ipairs(registry) do
+    if f.kind == "EditBox" and inside(f, view.frame) then check(not f:IsShown(), "compact view kept its search box") end
+end
+query = "zzzz"
+view.Render()
+check(viewRows() == 0, "compact view ignored the outside search")
+print("API: global, read, pick, search, settings and a compact view")
 
 print("tooltips", tips, "rows overall", total)
 print("OK")
