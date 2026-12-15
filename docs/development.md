@@ -48,9 +48,10 @@ you are done.
 - `tests/harness.lua` stands in for the game. It stubs the client's API and
   rebuilds the parts of the profession window the addon works with, as the
   game's interface code builds them: the recipe list's tree data provider and
-  scroll box, the Filter menu and the Settings panel. It then loads the addon,
-  opens each profession with the real recipe data, and checks the rows, their
-  order, tooltips, clicks, filters, search, settings and slash commands.
+  scroll box, and the Filter menu. It then loads the addon, opens each
+  profession with the real recipe data, and checks the rows, their order,
+  tooltips, clicks, filters, search and saved settings. It also checks that
+  the addon adds no page to the game's Settings panel and no slash command.
 - When the addon starts using another part of the game's interface, add it to
   the harness the way the game's code builds it, and add checks for it.
 - Run the harness in at least one Chinese and one English game language, for
@@ -82,8 +83,7 @@ you are done.
   only where the code truly needs it, such as an odd-looking workaround that
   someone could break while refactoring without knowing why it is there.
 - Indent with four spaces. Keep everything `local` or in `ns`; the only
-  globals are `YoMissingRecipesDB`, the side pane's frame name and the slash
-  command's.
+  globals are `YoMissingRecipesDB` and the side pane's frame name.
 - Every text a player sees goes through `L["..."]`, keyed by its English text.
   When you add or change one, add it to every file in `Locales/` and run
   `luajit tests/locales.lua`.

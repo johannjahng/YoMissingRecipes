@@ -5,10 +5,6 @@ local L = select(2, ...).L
 L["Missing Recipes"] = "Recetas que faltan"
 L["Missing recipes"] = "Recetas que faltan"
 L["Show missing recipes"] = "Mostrar recetas que faltan"
-L["Missing recipes shown."] = "Se muestran las recetas que faltan."
-L["Missing recipes hidden."] = "Se ocultan las recetas que faltan."
-L["More options..."] = "Más opciones..."
-L["Options are in the Filter menu over the recipe list."] = "Las opciones están en el menú Filtro sobre la lista de recetas."
 L["Other"] = "Otras"
 
 L["Fold"] = "Plegar"
@@ -71,23 +67,10 @@ L["%s is at %s %.1f, %.1f (this map takes no pin)."] = "%s está en %s %.1f, %.1
 L["No place is known for this source."] = "No se conoce ningún lugar para esta fuente."
 L["Only the other faction can get this recipe from an NPC."] = "Solo la otra facción puede conseguir esta receta de un PNJ."
 
-L["List the recipes you haven't learned in the profession window, greyed out under their category. The Filter menu over the recipe list has the same switch."] =
-    "Muestra las recetas que aún no conoces, en gris bajo su categoría en la ventana de profesión. El menú Filtro sobre la lista de recetas tiene la misma opción."
-L["Which recipes"] = "Qué recetas"
 L["Show recipes from"] = "Mostrar recetas de"
-L["Only recipes you can get this way."] = "Solo las recetas que se consiguen de esta forma."
 L["Only recipes your skill is high enough to learn."] = "Solo las recetas que tu habilidad ya permite aprender."
 L["Recipes with no known source"] = "Recetas sin fuente conocida"
-L["Recipes the data names no trainer, vendor, drop or quest for (some may no longer be in the game)."] =
-    "Recetas para las que los datos no indican instructor, vendedor, botín ni misión (puede que algunas ya no estén en el juego)."
 L["The other faction's NPCs"] = "PNJ de la otra facción"
-L["Count trainers, vendors and quests of the other faction as sources too (in red)."] =
-    "Contar también como fuentes a los instructores, vendedores y misiones de la otra facción (en rojo)."
-L["Tooltip"] = "Descripción emergente"
-L["Trainers, vendors and quests shown"] = "Instructores, vendedores y misiones mostrados"
-L["How many of each a recipe's tooltip lists, nearest first."] = "Cuántos de cada uno muestra la descripción de una receta, los más cercanos primero."
-L["Drops shown"] = "Fuentes de botín mostradas"
-L["How many enemies a recipe's tooltip lists under Drops, likeliest first."] = "Cuántos enemigos muestra la descripción de una receta en Botín, los más probables primero."
 
 L["Glowey's Recipes: Data (DaylightRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "Glowey's Recipes: Data (DaylightRecipes_Data) está desactivado. Actívalo en la lista de accesorios: las recetas que faltan salen de él."

@@ -4,10 +4,6 @@ local L = select(2, ...).L
 L["Missing Recipes"] = "Неизученные рецепты"
 L["Missing recipes"] = "Неизученные рецепты"
 L["Show missing recipes"] = "Показывать неизученные рецепты"
-L["Missing recipes shown."] = "Неизученные рецепты показаны."
-L["Missing recipes hidden."] = "Неизученные рецепты скрыты."
-L["More options..."] = "Другие настройки..."
-L["Options are in the Filter menu over the recipe list."] = "Настройки находятся в меню «Фильтр» над списком рецептов."
 L["Other"] = "Прочее"
 
 L["Fold"] = "Свернуть"
@@ -70,23 +66,10 @@ L["%s is at %s %.1f, %.1f (this map takes no pin)."] = "%s находится в
 L["No place is known for this source."] = "Место этого источника неизвестно."
 L["Only the other faction can get this recipe from an NPC."] = "Только другая фракция может получить этот рецепт у НИП."
 
-L["List the recipes you haven't learned in the profession window, greyed out under their category. The Filter menu over the recipe list has the same switch."] =
-    "Показывает неизученные рецепты серым цветом в их разделе окна профессии. В меню «Фильтр» над списком рецептов есть такой же переключатель."
-L["Which recipes"] = "Какие рецепты"
 L["Show recipes from"] = "Показывать рецепты из"
-L["Only recipes you can get this way."] = "Только рецепты, которые можно получить этим способом."
 L["Only recipes your skill is high enough to learn."] = "Только рецепты, которые позволяет изучить ваш навык."
 L["Recipes with no known source"] = "Рецепты без известного источника"
-L["Recipes the data names no trainer, vendor, drop or quest for (some may no longer be in the game)."] =
-    "Рецепты, для которых в данных нет учителя, торговца, добычи или задания (некоторых, возможно, уже нет в игре)."
 L["The other faction's NPCs"] = "НИП другой фракции"
-L["Count trainers, vendors and quests of the other faction as sources too (in red)."] =
-    "Учитывать учителей, торговцев и задания другой фракции как источники (красным)."
-L["Tooltip"] = "Подсказка"
-L["Trainers, vendors and quests shown"] = "Показывать учителей, торговцев и заданий"
-L["How many of each a recipe's tooltip lists, nearest first."] = "Сколько каждого вида показывает подсказка рецепта, ближайшие первыми."
-L["Drops shown"] = "Показывать источников добычи"
-L["How many enemies a recipe's tooltip lists under Drops, likeliest first."] = "Сколько противников показывает подсказка рецепта в разделе «Добыча», самые вероятные первыми."
 
 L["Glowey's Recipes: Data (DaylightRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "Glowey's Recipes: Data (DaylightRecipes_Data) отключён. Включите его в списке модификаций: неизученные рецепты берутся из него."

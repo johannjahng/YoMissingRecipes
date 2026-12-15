@@ -6,6 +6,7 @@ local Rows = {}
 ns.Rows = Rows
 
 local MENU_MAX = 24
+local MAX_NPCS, MAX_DROPS = 4, 5
 
 Rows.DIFF = {
     orange = { 1, 0.5, 0.25 },
@@ -302,7 +303,7 @@ function Rows.Targets(info)
     add("vendor", info.givers)
     add("quest", info.quests, function(e) return Data.QuestName(e.quest) end)
     add("drop", info.drops, function(e) return e.chance and e.chance > 0 and (pct(e.chance) .. "%") or nil end,
-        ns.Setting("maxDrops") or 5)
+        MAX_DROPS)
     return out
 end
 
@@ -401,21 +402,20 @@ function Rows.Tip(owner, info, prof, anchor)
     if info.product then tipLine(tt, string.format(L["Makes %s"], Data.ItemName(info.product)), nil, C.LABEL) end
 
     local here = Data.Here()
-    local maxN = ns.Setting("maxNpcs") or 4
     local any = false
 
     if #info.trainers > 0 then
         local list, hidden = npcRows(info.trainers, here)
         tipSection(tt, L["Trainers"])
         any = true
-        for i = 1, math.min(#list, maxN) do
+        for i = 1, math.min(#list, MAX_NPCS) do
             local x = list[i]
             local left = x.npc.name
             local fee = money(x.e.fee)
             if fee then left = left .. "  " .. fee end
             tipLine(tt, left, whereText(x), x.mine and C.VALUE or C.BAD)
         end
-        if #list > maxN then tipLine(tt, string.format(L["and %d more"], #list - maxN), nil, C.LABEL) end
+        if #list > MAX_NPCS then tipLine(tt, string.format(L["and %d more"], #list - MAX_NPCS), nil, C.LABEL) end
         if #list == 0 and hidden then tipLine(tt, L["Only the other faction's trainers teach it."], nil, C.BAD) end
     end
 
@@ -423,7 +423,7 @@ function Rows.Tip(owner, info, prof, anchor)
         local list, hidden = npcRows(info.vendors, here)
         tipSection(tt, L["Vendors"])
         any = true
-        for i = 1, math.min(#list, maxN) do
+        for i = 1, math.min(#list, MAX_NPCS) do
             local x = list[i]
             local left = x.npc.name
             local cost = vendorCost(x.e)
@@ -431,7 +431,7 @@ function Rows.Tip(owner, info, prof, anchor)
             if x.e.limited then left = left .. "  " .. string.format(L["(limited stock: %d)"], x.e.limited) end
             tipLine(tt, left, whereText(x), x.mine and C.VALUE or C.BAD)
         end
-        if #list > maxN then tipLine(tt, string.format(L["and %d more"], #list - maxN), nil, C.LABEL) end
+        if #list > MAX_NPCS then tipLine(tt, string.format(L["and %d more"], #list - MAX_NPCS), nil, C.LABEL) end
         if #list == 0 and hidden then tipLine(tt, L["Only the other faction's vendors sell it."], nil, C.BAD) end
         if info.rep and info.rep.faction then
             local mine = Data.MyStanding(info.rep.faction)
@@ -446,7 +446,7 @@ function Rows.Tip(owner, info, prof, anchor)
         if #list > 0 then
             tipSection(tt, L["Given by"])
             any = true
-            for i = 1, math.min(#list, maxN) do
+            for i = 1, math.min(#list, MAX_NPCS) do
                 tipLine(tt, list[i].npc.name, whereText(list[i]), list[i].mine and C.VALUE or C.BAD)
             end
         end
@@ -456,7 +456,7 @@ function Rows.Tip(owner, info, prof, anchor)
         tipSection(tt, L["Quests"])
         any = true
         local mine = Data.MyFaction()
-        for i = 1, math.min(#info.quests, maxN) do
+        for i = 1, math.min(#info.quests, MAX_NPCS) do
             local q = info.quests[i]
             local giver = q.giver and Data.Npc(q.giver)
             local right
@@ -472,8 +472,7 @@ function Rows.Tip(owner, info, prof, anchor)
     if #info.drops > 0 or info.world or #info.objects > 0 or #info.containers > 0 then
         tipSection(tt, L["Drops"])
         any = true
-        local maxDrops = ns.Setting("maxDrops") or 5
-        for i = 1, math.min(#info.drops, maxDrops) do
+        for i = 1, math.min(#info.drops, MAX_DROPS) do
             local d = info.drops[i]
             local npc = Data.Npc(d.npc)
             local left = npc and npc.name or ("#" .. d.npc)
@@ -488,7 +487,7 @@ function Rows.Tip(owner, info, prof, anchor)
             end
             tipLine(tt, left, right, C.VALUE)
         end
-        if #info.drops > maxDrops then tipLine(tt, string.format(L["and %d more"], #info.drops - maxDrops), nil, C.LABEL) end
+        if #info.drops > MAX_DROPS then tipLine(tt, string.format(L["and %d more"], #info.drops - MAX_DROPS), nil, C.LABEL) end
         if info.world then
             tipLine(tt, string.format(L["World drop from level %d-%d enemies"], info.world.min or 1, info.world.max or 60), nil, C.TEXT)
         end

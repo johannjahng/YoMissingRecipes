@@ -5,10 +5,6 @@ L["YoMissingRecipes"] = "Yo 未學配方"
 L["Missing Recipes"] = "未學配方"
 L["Missing recipes"] = "未學配方"
 L["Show missing recipes"] = "顯示未學配方"
-L["Missing recipes shown."] = "已顯示未學配方。"
-L["Missing recipes hidden."] = "已隱藏未學配方。"
-L["More options..."] = "更多選項……"
-L["Options are in the Filter menu over the recipe list."] = "選項在配方清單上方的「篩選」選單裡。"
 L["Other"] = "其他"
 
 L["Fold"] = "收合"
@@ -71,23 +67,10 @@ L["%s is at %s %.1f, %.1f (this map takes no pin)."] = "%s 在 %s %.1f, %.1f（�
 L["No place is known for this source."] = "沒有這個來源的已知位置。"
 L["Only the other faction can get this recipe from an NPC."] = "只有敵對陣營能從 NPC 取得這個配方。"
 
-L["List the recipes you haven't learned in the profession window, greyed out under their category. The Filter menu over the recipe list has the same switch."] =
-    "在專業視窗中以灰色把你還沒學會的配方列在各自的分類下。配方清單上方的「篩選」選單也有同樣的開關。"
-L["Which recipes"] = "顯示哪些配方"
 L["Show recipes from"] = "顯示的配方來源"
-L["Only recipes you can get this way."] = "只顯示能用這種方式取得的配方。"
 L["Only recipes your skill is high enough to learn."] = "只顯示你目前的技能等級就能學的配方。"
 L["Recipes with no known source"] = "來源不明的配方"
-L["Recipes the data names no trainer, vendor, drop or quest for (some may no longer be in the game)."] =
-    "資料中沒有訓練師、商人、掉落或任務來源的配方（有些可能已經不在遊戲中）。"
 L["The other faction's NPCs"] = "敵對陣營的 NPC"
-L["Count trainers, vendors and quests of the other faction as sources too (in red)."] =
-    "把敵對陣營的訓練師、商人和任務也算作來源（以紅色顯示）。"
-L["Tooltip"] = "滑鼠提示"
-L["Trainers, vendors and quests shown"] = "列出的訓練師、商人與任務數"
-L["How many of each a recipe's tooltip lists, nearest first."] = "配方提示中每一類最多列出幾個，最近的排在前面。"
-L["Drops shown"] = "列出的掉落來源數"
-L["How many enemies a recipe's tooltip lists under Drops, likeliest first."] = "配方提示的「掉落」中最多列出幾隻怪物，機率高的排在前面。"
 
 L["Glowey's Recipes: Data (DaylightRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "Glowey's Recipes: Data（DaylightRecipes_Data）被停用了。請在插件列表中啟用它：未學配方的資料來自它。"

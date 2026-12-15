@@ -1,7 +1,8 @@
 -- Headless test: stubs the WoW client and stands in for the game's profession window (its recipe
 -- list's tree data provider and scroll box, as Blizzard_ProfessionsRecipeList.lua and
--- Blizzard_Professions.lua build them), its Filter menu and the Settings panel, loads the real
--- recipe data, and exercises the addon.
+-- Blizzard_Professions.lua build them) and its Filter menu, loads the real recipe data, and
+-- exercises the addon. The addon must add no page to the game's Settings panel and no slash
+-- command.
 --
 -- usage, from the repository root:
 --   luajit tests/harness.lua <DaylightRecipes_Data dir> [locale] [faction] [mode]
@@ -227,7 +228,7 @@ C_AddOns = {
     end,
 }
 
----------------------------------------------------------------- menus and settings
+---------------------------------------------------------------- menus
 local function description(items)
     local d = { items = items or {} }
     local function add(kind, text, a, b)
@@ -261,37 +262,10 @@ MenuUtil = { CreateContextMenu = function(owner, gen)
     CONTEXT_MENUS[#CONTEXT_MENUS + 1] = d
 end }
 
-SETTINGS = {}
-local category = { GetID = function() return 77 end }
-Settings = {
-    VarType = { Boolean = "boolean", String = "string", Number = "number" },
-    RegisterVerticalLayoutCategory = function(name) category.name = name; return category, { AddInitializer = function() end } end,
-    RegisterProxySetting = function(cat, variable, varType, name, default, get, set)
-        check(cat == category, "setting in another category")
-        check(type(variable) == "string" and type(name) == "string" and type(get) == "function" and type(set) == "function", "bad setting", variable)
-        check(type(default) == varType, "default of", variable, "is", type(default), "not", varType)
-        local s = { variable = variable, get = get, set = set }
-        SETTINGS[variable] = s
-        return s
-    end,
-    CreateCheckbox = function(_, s) check(type(s.get()) == "boolean", s.variable, "not a boolean") end,
-    CreateSlider = function(_, s, options) check(type(s.get()) == "number" and options, s.variable) end,
-    CreateDropdown = function(_, s, options)
-        local data = options()
-        check(#data == 6, "dropdown entries", #data)
-        check(type(s.get()) == "string", s.variable)
-    end,
-    CreateSliderOptions = function(low, high) return { low = low, high = high, SetLabelFormatter = function() end } end,
-    CreateControlTextContainer = function()
-        local data = {}
-        return { Add = function(_, value, label) check(type(label) == "string", "label for", value); data[#data + 1] = value end,
-                 GetData = function() return data end }
-    end,
-    RegisterAddOnCategory = function(cat) category.registered = true end,
-    OpenToCategory = function(id) OPENED = id end,
-}
-MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
-CreateSettingsListSectionHeaderInitializer = function(text) check(type(text) == "string", "header"); return {} end
+SETTINGS_CALLS = {}
+Settings = setmetatable({}, { __index = function(_, name)
+    return function() SETTINGS_CALLS[#SETTINGS_CALLS + 1] = name end
+end })
 
 ---------------------------------------------------------------- the game's recipe list
 -- A tree node and data provider behaving as TreeListDataProvider.lua's: Insert sorts and
@@ -488,11 +462,13 @@ local function fire(event, ...)
     end
 end
 
-YoMissingRecipesDB = nil
+-- what an older version saved: the tooltip counts it let the player set are gone
+YoMissingRecipesDB = { maxNpcs = 8, maxDrops = 9, otherFaction = false }
 fire("ADDON_LOADED", ADDON)
 check(type(YoMissingRecipesDB) == "table", "saved variables not set up")
-check(category.registered and category.name == ns.L["YoMissingRecipes"], "settings not registered")
-check(SETTINGS[ADDON .. "_enabled"] and SETTINGS[ADDON .. "_source"] and SETTINGS[ADDON .. "_maxDrops"], "settings missing")
+check(YoMissingRecipesDB.maxNpcs == nil and YoMissingRecipesDB.maxDrops == nil, "old settings kept")
+check(YoMissingRecipesDB.otherFaction == false, "a setting still in use dropped")
+check(#SETTINGS_CALLS == 0, "Settings panel used:", table.concat(SETTINGS_CALLS, ", "))
 check(MENU_MODIFIERS.MENU_PROFESSIONS_FILTER, "filter menu not hooked")
 check(not ns.List.Installed(), "installed before the game's window was loaded")
 check(LOADS == 0, "data loaded before it was needed")
@@ -691,21 +667,12 @@ learnable.setSelected()
 local nowOnly = #ours()
 check(nowOnly < rowsBefore, "learnable now didn't narrow")
 learnable.setSelected()
-find(menu, L["More options..."]).onClick()
-check(OPENED == 77, "options not opened")
+for _, item in ipairs(find(menu, L["Missing recipes"]).items) do
+    check(item.kind ~= "button", "a button in the Missing recipes submenu:", item.text)
+end
 
--- the Settings panel writes through the same settings
-SETTINGS[ADDON .. "_enabled"].set(false)
-check(#ours() == 0 and YoMissingRecipesDB.enabled == false, "settings panel switch")
-SETTINGS[ADDON .. "_enabled"].set(true)
-check(#ours() == rowsBefore, "settings panel switch back")
-
--- the slash command
-SlashCmdList.YOMISSINGRECIPES("")
-check(#ours() == 0, "slash command didn't hide")
-SlashCmdList.YOMISSINGRECIPES("")
-check(#ours() == rowsBefore, "slash command didn't show")
-SlashCmdList.YOMISSINGRECIPES("options")
+-- no slash command: the Filter menu is where the switch is
+check(next(SlashCmdList) == nil, "a slash command:", next(SlashCmdList))
 
 -- a collapsed category of ours stays collapsed after the game rebuilds
 local _, cats = ours()
