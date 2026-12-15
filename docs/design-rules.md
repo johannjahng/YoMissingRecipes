@@ -5,8 +5,13 @@
 - Put the missing recipes inside the window the player already uses: the
   game's own profession window and its recipe list, in the list's own style.
   Do not open a window of its own for them.
-- Put options where the player already looks for them: the recipe list's
-  Filter menu for the common ones, and the game's Settings panel for the rest.
+- Give the addon no settings window: no window of its own, no page in the
+  game's Settings panel, and no slash command. It works as soon as it is
+  installed; a player who doesn't want it turns it off in the game's AddOns
+  list, or removes it.
+- Controls built into the window the player already uses are not settings, as
+  long as they look as if the game had them all along: the recipe list's Filter
+  menu holds the addon's switch and filters.
 - A side pane is only a fallback, for when the game's recipe list can't be
   found.
 

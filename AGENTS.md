@@ -32,12 +32,12 @@ translated.
 - `Rows.lua`: what one missing recipe shows: its name, colours, summary line,
   tooltip, clicks, filters and search.
 - `Waypoint.lua`: map pins, through the game's waypoint and TomTom.
-- `Settings.lua`: the saved settings (`YoMissingRecipesDB`) and the page in
-  the game's Settings panel.
+- `Settings.lua`: the saved settings (`YoMissingRecipesDB`): the Filter
+  menu's switch and filters, and whether the side pane is folded.
 - `List.lua`: the rows inside the game's recipe list, and the options in its
   Filter menu.
 - `ListView.lua` and `Pane.lua`: the fallback side pane.
-- `Core.lua`: events, wiring and the slash commands.
+- `Core.lua`: events and wiring.
 - `tests/`: headless tests run with LuaJIT (see
   [Development](docs/development.md)).
 

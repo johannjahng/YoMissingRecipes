@@ -41,7 +41,10 @@ instead. Its arrow folds it into a narrow strip.
 - Shift-click: link the recipe in chat.
 - Hold Shift while hovering: show the recipe item itself.
 
-## Options
+## The Filter Menu
+
+The addon has no settings window: it works as soon as it is installed. To turn
+it off for good, disable it in the game's AddOns list.
 
 The Filter menu over the recipe list has a **Show missing recipes** check box
 and a **Missing recipes** submenu:
@@ -53,14 +56,8 @@ and a **Missing recipes** submenu:
   of them may no longer be in the game.
 - **The other faction's NPCs**: count the other faction's trainers, vendors and
   quests as sources too, in red.
-- **More options...**: opens the addon's page in the game's Settings panel
-  (Options, AddOns, YoMissingRecipes), which also sets how many trainers,
-  vendors, quests and drops a tooltip lists.
 
-## Slash Commands
-
-- `/yomr`, or `/yomissingrecipes`: show or hide the missing recipes.
-- `/yomr options`: open the addon's settings.
+The addon remembers these choices between sessions.
 
 ## Languages
 

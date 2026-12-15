@@ -4,10 +4,6 @@ local L = select(2, ...).L
 L["Missing Recipes"] = "배우지 않은 제조법"
 L["Missing recipes"] = "배우지 않은 제조법"
 L["Show missing recipes"] = "배우지 않은 제조법 표시"
-L["Missing recipes shown."] = "배우지 않은 제조법을 표시합니다."
-L["Missing recipes hidden."] = "배우지 않은 제조법을 숨깁니다."
-L["More options..."] = "추가 설정..."
-L["Options are in the Filter menu over the recipe list."] = "설정은 제조법 목록 위의 필터 메뉴에 있습니다."
 L["Other"] = "기타"
 
 L["Fold"] = "접기"
@@ -70,23 +66,10 @@ L["%s is at %s %.1f, %.1f (this map takes no pin)."] = "%s: %s %.1f, %.1f (이 �
 L["No place is known for this source."] = "이 출처의 위치를 알 수 없습니다."
 L["Only the other faction can get this recipe from an NPC."] = "상대 진영만 NPC에게서 이 제조법을 얻을 수 있습니다."
 
-L["List the recipes you haven't learned in the profession window, greyed out under their category. The Filter menu over the recipe list has the same switch."] =
-    "아직 배우지 않은 제조법을 전문 기술 창의 각 분류 아래에 회색으로 표시합니다. 제조법 목록 위의 필터 메뉴에도 같은 설정이 있습니다."
-L["Which recipes"] = "표시할 제조법"
 L["Show recipes from"] = "제조법 출처"
-L["Only recipes you can get this way."] = "이 방법으로 얻을 수 있는 제조법만 표시합니다."
 L["Only recipes your skill is high enough to learn."] = "현재 숙련도로 배울 수 있는 제조법만 표시합니다."
 L["Recipes with no known source"] = "출처를 알 수 없는 제조법"
-L["Recipes the data names no trainer, vendor, drop or quest for (some may no longer be in the game)."] =
-    "데이터에 전문가, 상인, 전리품, 퀘스트 출처가 없는 제조법입니다(일부는 더 이상 게임에 없을 수 있습니다)."
 L["The other faction's NPCs"] = "상대 진영 NPC"
-L["Count trainers, vendors and quests of the other faction as sources too (in red)."] =
-    "상대 진영의 전문가, 상인, 퀘스트도 출처로 표시합니다(빨간색)."
-L["Tooltip"] = "툴팁"
-L["Trainers, vendors and quests shown"] = "표시할 전문가, 상인, 퀘스트 수"
-L["How many of each a recipe's tooltip lists, nearest first."] = "제조법 툴팁에 종류별로 몇 개까지 표시할지 정합니다. 가까운 순서입니다."
-L["Drops shown"] = "표시할 전리품 출처 수"
-L["How many enemies a recipe's tooltip lists under Drops, likeliest first."] = "제조법 툴팁의 전리품 항목에 적을 몇까지 표시할지 정합니다. 확률이 높은 순서입니다."
 
 L["Glowey's Recipes: Data (DaylightRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "Glowey's Recipes: Data (DaylightRecipes_Data)가 꺼져 있습니다. 애드온 목록에서 켜 주세요. 배우지 않은 제조법 정보는 여기서 가져옵니다."

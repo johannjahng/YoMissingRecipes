@@ -306,8 +306,6 @@ local function filterMenu(_, root)
     sub:CreateCheckbox(L["Recipes with no known source"], function() return ns.Setting("showUnknown") ~= false end,
         function() ns.Set("showUnknown", ns.Setting("showUnknown") == false) end)
     sub:CreateCheckbox(L["The other faction's NPCs"], on("otherFaction"), toggle("otherFaction"))
-    if sub.CreateDivider then sub:CreateDivider() end
-    sub:CreateButton(L["More options..."], function() ns.OpenSettings() end)
 end
 
 function List.HookMenu()

@@ -52,7 +52,6 @@ events:SetScript("OnEvent", function(_, event, name)
     if event == "ADDON_LOADED" then
         if name == ADDON then
             ns.LoadSettings()
-            ns.RegisterSettings()
             ns.List.HookMenu()
             ns.ready = true
             if professionsLoaded() then ns.List.Install() end
@@ -68,16 +67,3 @@ events:SetScript("OnEvent", function(_, event, name)
     end
     changed()
 end)
-
-SLASH_YOMISSINGRECIPES1 = "/yomr"
-SLASH_YOMISSINGRECIPES2 = "/yomissingrecipes"
-SlashCmdList.YOMISSINGRECIPES = function(msg)
-    msg = strtrim(string.lower(msg or ""))
-    if msg == "options" or msg == "config" then
-        if not ns.OpenSettings() then ns.Say(L["Options are in the Filter menu over the recipe list."]) end
-        return
-    end
-    local on = ns.Setting("enabled") == false
-    ns.Set("enabled", on)
-    ns.Say(on and L["Missing recipes shown."] or L["Missing recipes hidden."])
-end
