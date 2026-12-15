@@ -48,6 +48,10 @@ translated.
 - `YoMissingRecipes_Data/`: the data addon. `Data/` and `LICENSE.md` are
   Glowey's Recipes: Data's; the `.toc` and `Export.lua` are this repository's
   own (see [Recipe Data](docs/recipe-data.md)).
+- `.pkgmeta`: how the CurseForge packager builds the release zip, with the data
+  addon as a folder of its own.
+- `.github/workflows/release.yml`: packages and uploads a release when a tag is
+  pushed (see [Development](docs/development.md#releases)).
 
 ### What Not to Touch
 

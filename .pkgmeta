@@ -1,0 +1,14 @@
+package-as: YoMissingRecipes
+
+# The data addon ships beside the addon, as a folder of its own in AddOns.
+move-folders:
+  YoMissingRecipes/YoMissingRecipes_Data: YoMissingRecipes_Data
+
+ignore:
+  - AGENTS.md
+  - docs
+  - tests
+
+optional-dependencies:
+  - tomtom
+  - auctionator

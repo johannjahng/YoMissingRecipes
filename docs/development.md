@@ -180,5 +180,16 @@ not logs: write them as sentences and translate them.
 - Raise `## Version` in `YoMissingRecipes.toc` and
   `YoMissingRecipes_Data/YoMissingRecipes_Data.toc` in the release's own
   commit. The two always ship together.
+- Tag the release `v<version>`, such as `v0.3.0`, with `git tag -a` (the
+  packager reads annotated tags), and push the tag. That runs
+  `.github/workflows/release.yml`: the
+  [BigWigs packager](https://github.com/BigWigsMods/packager) builds the zip as
+  `.pkgmeta` says, with `YoMissingRecipes_Data` as a folder of its own, uploads
+  it to the CurseForge project that `## X-Curse-Project-ID` in
+  `YoMissingRecipes.toc` names, and attaches it to a GitHub release of the tag.
+  It needs the repository secret `CF_API_TOKEN`, a CurseForge API token. A tag
+  with `alpha` or `beta` in it uploads an alpha or beta file. The packager
+  writes the commits since the previous tag as the changelog; replace the
+  GitHub release's notes with the ones above.
 
 [Back to the README](../README.md)
