@@ -31,11 +31,13 @@
 
 ## Others' Work
 
-- Copy no code, data or art from other addons, with one exception: the recipe
-  data. It ships in YoMissingRecipes: Data, a load-on-demand addon in the same
-  download, which holds Glowey's Recipes: Data's files copied unchanged, with
-  their license and notices. Players need no other addon for it, and Glowey's
-  Recipes' own interface never comes with it. Credit where the data comes from.
+- Copy no code, data or art from other addons, with two exceptions, both in
+  the recipe data. It ships in YoMissingRecipes: Data, a load-on-demand addon
+  in the same download, which holds Glowey's Recipes: Data's files copied
+  unchanged, with their license and notices, and sources for recipes they name
+  none for from a third-party data set under the MIT License, with its notice.
+  Players need no other addon for it, and Glowey's Recipes' own interface never
+  comes with it. Credit where the data comes from.
 - Keep no game data in the addon's own code, not even fallback names:
   everything it shows comes from the game or from YoMissingRecipes: Data at run
   time, so a game update needs only the data to follow it.

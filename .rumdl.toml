@@ -1,6 +1,6 @@
 [global]
-# Glowey's Recipes: Data's license, copied unchanged (docs/recipe-data.md).
-exclude = ["YoMissingRecipes_Data/LICENSE.md"]
+# Licenses copied unchanged (docs/recipe-data.md).
+exclude = ["YoMissingRecipes_Data/LICENSE.md", "YoMissingRecipes_Data/Extra/LICENSE.md"]
 
 # The README sizes the logo with an <img> tag.
 [MD033]
