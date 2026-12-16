@@ -25,7 +25,7 @@
 ## Category-zhCN: 专业
 ## Category-zhTW: 專業
 ## Author: Johann
-## Version: 1.0.0
+## Version: 1.0.1
 ## X-License: AGPL-3.0-only
 ## X-Curse-Project-ID: 1876726
 ## IconTexture: Interface\Icons\INV_Scroll_03
