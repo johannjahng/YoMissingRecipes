@@ -8,9 +8,9 @@ category, and tells you who teaches or sells each one, what drops it and which
 quest gives it. A click pins the source on your map. It speaks every language
 the game does, and brings its own recipe data, from Glowey's Recipes: Data.
 
-| Before                                               | After                                                                                                                                         |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![The game's Cooking window](docs/media/before.webp) | ![The same window with YoMissingRecipes: the missing recipes greyed out with the skill they need, and its Filter menu](docs/media/after.webp) |
+| Before                                               | After                                                                                                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![The game's Cooking window](docs/media/before.webp) | ![The same window with YoMissingRecipes: the missing recipes greyed out with the skill they need, its Filter menu with Learnable now, and a recipe's sources](docs/media/after.webp) |
 
 ## Documents
 

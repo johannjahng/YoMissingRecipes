@@ -23,7 +23,7 @@ Paste this into the description in Markdown mode. The two images at the top are
 the before and after screenshots, uploaded to CurseForge.
 
 ```markdown
-![](https://media.forgecdn.net/attachments/description/null/description_58b8c04f-bae5-4d7c-92e1-0e58cd176475.png) ![](https://media.forgecdn.net/attachments/description/null/description_29569096-e3b5-4d14-acfd-dbd0c2387f09.png)
+![](https://media.forgecdn.net/attachments/description/null/description_58b8c04f-bae5-4d7c-92e1-0e58cd176475.png) ![](https://media.forgecdn.net/attachments/description/1876726/description_27adcebd-d8e9-43cc-9eec-8161351f3346.png)
 
 **YoMissingRecipes** shows the recipes you haven't learned yet, right in WoW: Forever's own profession window, and tells you where to get each one.
 
@@ -64,13 +64,13 @@ YoMissingRecipes is free software under the [GNU Affero General Public License, 
 
 The recipe and source data in YoMissingRecipes: Data are **[Glowey's Recipes: Data](https://github.com/Glowey-Glow/DaylightRecipes)** by Glowey, under the [GNU General Public License, version 3](https://www.gnu.org/licenses/gpl-3.0.html) only (GPL-3.0-only), included unchanged. They hold data from ForeverRecipes by Ismail (GPL-3.0), [Polestar](https://github.com/Polestar-Guides/polestar) by the Polestar authors (GPL-3.0), [QuestieDB](https://github.com/Questie/QuestieDB) by the Questie team (used under the GPLv3 terms the Questie team offers) and [CMaNGOS classic-db](https://github.com/cmangos/classic-db) (GPL-3.0).
 
-Data from ForeverDB.net ([foreverdb.net](https://foreverdb.net)).
+Data from ForeverDB.net ([foreverdb.net](https://foreverdb.net/)).
 
-Data from Efficient Games ([efficient.games](https://efficient.games)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as changed by Glowey's Recipes: Data.
+Data from Efficient Games ([efficient.games](https://efficient.games/)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as changed by Glowey's Recipes: Data.
 
 Recipe sources that data lacks come from a third-party data set under the MIT License.
 
-The LICENSE.md files in the YoMissingRecipes_Data folder and its Extra folder say whose each data file is.
+The LICENSE.md files in the YoMissingRecipes\_Data folder and its Extra folder say whose each data file is.
 ```
 
 [Back to the README](../README.md)
