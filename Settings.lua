@@ -5,7 +5,6 @@ ns.DEFAULTS = {
     source = "all",
     learnableOnly = true,
     showUnknown = true,
-    otherFaction = false,
     collapsed = false,
 }
 

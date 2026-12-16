@@ -11,7 +11,7 @@ function ns.Say(text)
     end
 end
 
-local FILTERS = { source = true, learnableOnly = true, showUnknown = true, otherFaction = true }
+local FILTERS = { source = true, learnableOnly = true, showUnknown = true }
 
 local function place()
     if not ns.ready then return end

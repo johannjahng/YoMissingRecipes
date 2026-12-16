@@ -417,6 +417,8 @@ function Data.Info(recipe)
         level = num(meta.minCharacterLevel) or num(meta.levelRequired),
         variant = (meta.variantFaction == "A" or meta.variantFaction == "H") and meta.variantFaction or nil,
         auto = type(T.AutomaticRecipes) == "table" and T.AutomaticRecipes[recipe] == true or false,
+        -- The data knows no way to learn it, and asks that it not be listed as missing.
+        knownOnly = meta.knownOnly == true,
         trainers = {}, vendors = {}, drops = {}, quests = {}, objects = {}, containers = {}, givers = {},
     }
     local client = type(T.ClientRanges) == "table" and T.ClientRanges[recipe]
@@ -498,6 +500,20 @@ function Data.Reach(info)
     if #info.drops > 0 or info.world or #info.objects > 0 or #info.containers > 0 then r.drop = "mine" end
     info.reach = r
     return r
+end
+
+local KINDS = { "trainer", "vendor", "quest", "drop" }
+
+-- Whether only the other faction's trainers, vendors and quests give the recipe: the player can't
+-- learn it. A recipe with no known source at all isn't one.
+function Data.OtherOnly(info)
+    local r = Data.Reach(info)
+    local other = false
+    for _, kind in ipairs(KINDS) do
+        if r[kind] == "mine" then return false end
+        if r[kind] == "other" then other = true end
+    end
+    return other
 end
 
 ---------------------------------------------------------------------------
@@ -592,8 +608,10 @@ function Data.Missing(prof)
     for _, recipe in ipairs(ids) do
         if not known[recipe] and not playerKnows(recipe) then
             local info = Data.Info(recipe)
-            -- Learned with the profession, or the other faction's copy of a recipe: never missing.
-            if info and not info.auto and not (info.variant and mine and info.variant ~= mine) then
+            -- Never missing: learned with the profession, the other faction's copy of a recipe, one
+            -- the data knows no way to learn, or one only the other faction's NPCs give.
+            if info and not info.auto and not (info.variant and mine and info.variant ~= mine)
+                and not info.knownOnly and not Data.OtherOnly(info) then
                 list[#list + 1] = info
             end
         end

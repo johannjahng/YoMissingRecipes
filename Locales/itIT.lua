@@ -33,7 +33,6 @@ L["Quest: %s"] = "Missione: %s"
 L["Drop: %s"] = "Bottino: %s"
 L["World drop, level %d-%d"] = "Bottino del mondo, livello %d-%d"
 L["Found in the world"] = "Si trova nel mondo"
-L["Only the other faction has it"] = "Solo per l'altra fazione"
 L["+%d more"] = "+%d altre"
 
 L["Not learned yet"] = "Non ancora imparata"
@@ -64,12 +63,10 @@ L["Shift-click: link in chat"] = "Maiusc-clic: collega in chat"
 L["Map pin: %s, %s %.1f, %.1f"] = "Segnato sulla mappa: %s, %s %.1f, %.1f"
 L["%s is at %s %.1f, %.1f (this map takes no pin)."] = "%s si trova in %s %.1f, %.1f (su questa mappa non si possono mettere segni)."
 L["No place is known for this source."] = "Nessun luogo noto per questa fonte."
-L["Only the other faction can get this recipe from an NPC."] = "Solo l'altra fazione può ottenere questa ricetta da un PNG."
 
 L["Show recipes from"] = "Mostra ricette da"
 L["Only recipes your skill is high enough to learn."] = "Solo le ricette che la tua abilità permette già di imparare."
 L["Recipes with no known source"] = "Ricette senza fonte nota"
-L["The other faction's NPCs"] = "PNG dell'altra fazione"
 
 L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "YoMissingRecipes: Data (YoMissingRecipes_Data) è disattivato. Attivalo nell'elenco degli addon: le ricette mancanti vengono da lì."
