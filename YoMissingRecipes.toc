@@ -31,7 +31,7 @@
 ## IconTexture: Interface\Icons\INV_Scroll_03
 ## SavedVariables: YoMissingRecipesDB
 ## OptionalDeps: TomTom, Auctionator
-## X-Credits: Recipe and source data ship in YoMissingRecipes: Data (YoMissingRecipes_Data, GPL-3.0-only), which holds Glowey's Recipes: Data's files by Glowey, copied unchanged: ForeverRecipes by Ismail, Polestar, QuestieDB, CMaNGOS classic-db and Efficient Games (CC BY 4.0). Data from ForeverDB.net (https://foreverdb.net). Sources for some recipes that data names none for: a third-party data set under the MIT License (YoMissingRecipes_Data/Extra/LICENSE.md).
+## X-Credits: Recipe and source data ship in YoMissingRecipes: Data (YoMissingRecipes_Data, GPL-3.0-only), which holds Glowey's Recipes: Data's files by Glowey, copied unchanged: Polestar, QuestieDB, CMaNGOS classic-db, ForeverDB.app and Efficient Games (CC BY 4.0). Data from ForeverDB.net (https://foreverdb.net). Sources for some recipes that data names none for: a third-party data set under the MIT License (YoMissingRecipes_Data/Extra/LICENSE.md).
 
 Locales\enUS.lua
 Locales\deDE.lua
