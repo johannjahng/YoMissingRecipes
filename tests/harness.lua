@@ -475,6 +475,7 @@ fire("ADDON_LOADED", ADDON)
 check(type(YoMissingRecipesDB) == "table", "saved variables not set up")
 check(YoMissingRecipesDB.maxNpcs == nil and YoMissingRecipesDB.maxDrops == nil, "old settings kept")
 check(YoMissingRecipesDB.otherFaction == false, "a setting still in use dropped")
+check(ns.Setting("learnableOnly") == true, "Learnable now isn't on by default")
 check(#SETTINGS_CALLS == 0, "Settings panel used:", table.concat(SETTINGS_CALLS, ", "))
 check(MENU_MODIFIERS.MENU_PROFESSIONS_FILTER, "filter menu not hooked")
 check(not ns.List.Installed(), "installed before the game's window was loaded")
@@ -529,7 +530,12 @@ if MODE == "fallback" then
     local pane = _G.YoMissingRecipesPane
     check(pane and pane:IsShown() and pane:GetParent() == pf, "side pane not on the game's window")
     local n = 0
-    for _, f in ipairs(registry) do if f.kind == "Button" and f.info and f:IsVisible() then n = n + 1 end end
+    for _, f in ipairs(registry) do
+        if f.kind == "Button" and f.info and f:IsVisible() then
+            n = n + 1
+            check(f.info.learn <= 150, "a recipe needing more skill in the side pane by default")
+        end
+    end
     check(n > 0, "no rows in the side pane")
     print("fallback: side pane rows", n)
     ns.Set("collapsed", true); runTimers()
@@ -587,11 +593,23 @@ local function expected()
     return #now + #later
 end
 
-local total, tips = 0, 0
+local total, tips, learnable = 0, 0, 0
 for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186, 182 }) do
     if D.HasLine(line) then
+        -- by default, only the recipes the skill is high enough to learn
+        ns.Set("learnableOnly", true)
         open(line, 150)
+        local now = ours()
+        check(#now == expected(), "profession", line, "learnable rows", #now, "expected", expected())
+        for _, node in ipairs(now) do
+            check(node:GetData().yoMissing.learn <= 150, "a recipe needing more skill shown by default")
+        end
+        learnable = learnable + #now
+        -- every missing recipe, so that each tooltip is tried
+        ns.Set("learnableOnly", false)
+        runTimers()
         local rows, cats = ours()
+        check(#rows >= #now, "Learnable now off hid rows", line)
         local want = expected()
         check(#rows == want, "profession", line, "rows", #rows, "expected", want)
         -- After every learned recipe of its category, before the bottom padding.
@@ -618,6 +636,8 @@ for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186, 182 }) do
     end
 end
 check(total > 500, "too few rows overall", total)
+check(learnable > 0 and learnable < total, "Learnable now didn't narrow", learnable, total)
+ns.Set("learnableOnly", true)
 
 -- one profession, closely
 open(171, 150)
@@ -669,11 +689,13 @@ find(menu, ns.Rows.SourceLabels().all).setSelected()
 print(string.format("sources: trainer %d, vendor %d, quest %d, drop %d, unknown %d, all %d",
     counts.trainer, counts.vendor, counts.quest, counts.drop, counts.unknown, counts.all))
 check(counts.all == rowsBefore and counts.trainer > 0 and counts.trainer < counts.all, "source counts")
-local learnable = find(menu, L["Learnable now"])
-learnable.setSelected()
-local nowOnly = #ours()
-check(nowOnly < rowsBefore, "learnable now didn't narrow")
-learnable.setSelected()
+local learnableBox = find(menu, L["Learnable now"])
+check(learnableBox and learnableBox.kind == "checkbox" and learnableBox.isSelected() == true, "Learnable now checkbox not on")
+learnableBox.setSelected()
+local everyRow = #ours()
+check(everyRow > rowsBefore and learnableBox.isSelected() == false, "Learnable now off didn't widen")
+learnableBox.setSelected()
+check(#ours() == rowsBefore and learnableBox.isSelected() == true, "Learnable now back on")
 for _, item in ipairs(find(menu, L["Missing recipes"]).items) do
     check(item.kind ~= "button", "a button in the Missing recipes submenu:", item.text)
 end
@@ -681,7 +703,9 @@ end
 -- no slash command: the Filter menu is where the switch is
 check(next(SlashCmdList) == nil, "a slash command:", next(SlashCmdList))
 
--- a collapsed category of ours stays collapsed after the game rebuilds
+-- a collapsed category of ours stays collapsed after the game rebuilds (alchemy at 150 has
+-- such a category only among the recipes that need more skill)
+ns.Set("learnableOnly", false); runTimers()
 local _, cats = ours()
 check(#cats > 0, "no category of ours in alchemy")
 local catID = cats[1]:GetData().categoryInfo.categoryID
@@ -693,7 +717,9 @@ for _, node in ipairs(select(2, ours())) do
 end
 check(stillCollapsed, "collapse not kept")
 page.collapses[catID] = nil
+ns.Set("learnableOnly", true)
 page:Init(PROF); runTimers()
+check(#ours() == rowsBefore, "rows after Learnable now was back on")
 
 -- clicks: a pin, a menu of sources, a chat link
 local row = shownRows()[1]
@@ -743,7 +769,7 @@ check(type(Yo) == "table" and Yo.version and Yo.version:match("^%d+%.%d+%.%d+$")
 local read, _, _, retry = Yo.Read()
 check(read and read.prof.skill == 150 and retry == false, "API Read")
 local now, later = Yo.Pick(read, "")
-check(#now + #later == rowsBefore, "API Pick", #now + #later, rowsBefore)
+check(#now + #later == rowsBefore and #later == 0, "API Pick", #now, #later, rowsBefore)
 local some = now[1] or later[1]
 check(type(Yo.Name(some)) == "string" and Yo.Icon(some) and Yo.Summary(some), "API row texts")
 local withMats
@@ -764,9 +790,9 @@ check(Yo.SetSetting("source", 5) == false and Yo.SetSetting("nope", true) == fal
 check(Yo.SetSetting("maxNpcs", 8) == false and Yo.OpenSettings == nil, "API kept a removed setting")
 local heard
 Yo.OnSettingChanged(function(key, value) heard = key .. "=" .. tostring(value) end)
-check(Yo.SetSetting("learnableOnly", true) and heard == "learnableOnly=true", "API SetSetting")
-check(Yo.GetSetting("learnableOnly") == true, "API GetSetting")
-Yo.SetSetting("learnableOnly", false)
+check(Yo.SetSetting("learnableOnly", false) and heard == "learnableOnly=false", "API SetSetting")
+check(Yo.GetSetting("learnableOnly") == false, "API GetSetting")
+Yo.SetSetting("learnableOnly", true)
 
 local function inside(f, root)
     while f do
@@ -794,5 +820,5 @@ view.Render()
 check(viewRows() == 0, "compact view ignored the outside search")
 print("API: global, read, pick, search, settings and a compact view")
 
-print("tooltips", tips, "rows overall", total)
+print("tooltips", tips, "rows overall", total, "learnable now by default", learnable)
 print("OK")

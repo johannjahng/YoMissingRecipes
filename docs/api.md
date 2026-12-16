@@ -40,8 +40,9 @@ opaque, except for these fields:
 
 Returns two lists of the entries the player's settings and `search` (a string,
 or `nil`) let through: those the player's skill can learn now, and those that
-need more skill, each sorted by the skill they are learned at. It may only be
-called with a table `Read` returned.
+need more skill, each sorted by the skill they are learned at. The second list
+is empty while the `learnableOnly` setting is on, as it is by default. It may
+only be called with a table `Read` returned.
 
 ### `Matches(entry, query)`
 
@@ -100,7 +101,7 @@ The keys:
 | --------------- | ------- | ---------------------------------------------------------------------- |
 | `enabled`       | boolean | Show missing recipes at all.                                           |
 | `source`        | string  | One of `SOURCES`.                                                      |
-| `learnableOnly` | boolean | Only recipes the player's skill can learn now.                         |
+| `learnableOnly` | boolean | Only recipes the player's skill can learn now. On by default.          |
 | `showUnknown`   | boolean | Recipes the data names no source for.                                  |
 | `otherFaction`  | boolean | Count the other faction's trainers, vendors and quests as sources too. |
 | `collapsed`     | boolean | The side pane folded.                                                  |
