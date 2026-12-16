@@ -28,9 +28,10 @@ Returns a table `{ prof, items }`, or `nil` and three more values when it can't:
 
 `prof` is a table: `line` (the skill line ID), `name`, `skill` and `max`.
 `items` holds one entry per missing recipe, in no order, those only the other
-faction's NPCs give and those the data names no source for among them. It never
-holds the other faction's own version of a recipe, or one the recipe data knows
-no way to learn. Treat an entry as opaque, except for these fields:
+faction's NPCs give and those the data names no source for among them. One the
+recipe data knows no way to learn is there with no source. It never holds the
+other faction's own version of a recipe. Treat an entry as opaque, except for
+these fields:
 
 - `id`: the recipe's spell ID.
 - `learn`: the skill it is learned at.

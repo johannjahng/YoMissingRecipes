@@ -417,7 +417,7 @@ function Data.Info(recipe)
         level = num(meta.minCharacterLevel) or num(meta.levelRequired),
         variant = (meta.variantFaction == "A" or meta.variantFaction == "H") and meta.variantFaction or nil,
         auto = type(T.AutomaticRecipes) == "table" and T.AutomaticRecipes[recipe] == true or false,
-        -- The data knows no way to learn it, and asks that it not be listed as missing.
+        -- The data knows no way to learn it: it reads as a recipe with no known source.
         knownOnly = meta.knownOnly == true,
         trainers = {}, vendors = {}, drops = {}, quests = {}, objects = {}, containers = {}, givers = {},
     }
@@ -467,6 +467,12 @@ function Data.Info(recipe)
     end
 
     if info.item then addItemSources(info, info.item) end
+    -- What the data lists for a recipe it knows no way to learn isn't a way to learn it.
+    if info.knownOnly then
+        info.trainers, info.vendors, info.drops, info.quests = {}, {}, {}, {}
+        info.objects, info.containers, info.givers = {}, {}, {}
+        info.world, info.rep, info.spec = nil, nil, nil
+    end
     infoCache[recipe] = info
     return info
 end
@@ -594,10 +600,8 @@ function Data.Missing(prof)
     for _, recipe in ipairs(ids) do
         if not known[recipe] and not playerKnows(recipe) then
             local info = Data.Info(recipe)
-            -- Never missing: learned with the profession, the other faction's copy of a recipe, or
-            -- one the data knows no way to learn.
-            if info and not info.auto and not (info.variant and mine and info.variant ~= mine)
-                and not info.knownOnly then
+            -- Never missing: learned with the profession, or the other faction's copy of a recipe.
+            if info and not info.auto and not (info.variant and mine and info.variant ~= mine) then
                 list[#list + 1] = info
             end
         end
