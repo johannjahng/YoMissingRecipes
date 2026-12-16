@@ -1,10 +1,12 @@
--- Sources for recipes the files in Data name none for, from a third-party data set under the MIT
--- License (LICENSE.md in this folder). Added to Data's tables when this loads, only where they hold
--- nothing; those files stay unchanged. Generated; do not edit by hand.
+-- Recipe sources the files in Data lack, from a third-party data set under the MIT License
+-- (LICENSE.md in this folder): for recipes they name no source for, and kinds of source they lack
+-- for others. Added to Data's tables when this loads, only where they hold nothing; those files
+-- stay unchanged. Generated; do not edit by hand.
 local _, ns = ...
 
 local add = {
 Trainers = {
+[4508]={{1937,10,50},{249713,10,50}},
 [13941]={{11073,6200,245}},
 [13943]={{11073,6200,245}},
 [13948]={{11073,6500,250}},
@@ -22,7 +24,25 @@ AutomaticRecipes = {
 AutomaticQuests = {
 [14891]={4083},
 },
+Sellers = {
+[7994]={3356},
+},
+RecipeVendorCosts = {
+[7994]={[3356]="500 copper"},
+},
 Drops = {
+[6346]={{3715,1.00949}},
+[7290]={{2103,0.84173}},
+[7361]={{3783,1.05932}},
+[12239]={{4323,1.12941}},
+[13287]={{1036,1.37705}},
+[13288]={{2368,1.5055}},
+[13311]={{677,0.18002}},
+[14635]={{6427,0.86868}},
+[14639]={{1032,0.94006},{271750,3.1746}},
+[15758]={{6498,0.76628}},
+[16224]={{11444,0.2451}},
+[18949]={{3919,0.73801}},
 [249519]={{16080,14.28571}},
 [249522]={{9778,0.7}},
 [249523]={{10498,5.25526}},
@@ -31,6 +51,8 @@ Drops = {
 [250177]={{249225,9.47867}},
 [250180]={{7434,3.0303}},
 [250183]={{253214,1.11111},{261898,2.64901},{261934,0.96463},{253215,0.33003},{262689,0.76336}},
+[251375]={{4830,0.07319},{4422,0.07223},{4424,0.06842},{6243,0.0502},{6488,0.03752}},
+[251377]={{4829,0.13143},{4830,0.04879},{1717,0.03783},{4420,0.03562},{4424,0.03421}},
 [251445]={{1834,1.6129}},
 [251452]={{11441,12.82051}},
 [252880]={{1809,1.00503}},
@@ -88,10 +110,16 @@ Drops = {
 [279321]={{266592,0.44346},{267530,0.41667},{267533,0.32362},{267532,0.31153},{271405,0.24876}},
 [279322]={{260151,0.65789},{267535,0.51813},{263338,0.34602},{260451,0.22883},{266749,0.17065}},
 },
+QuestRewards = {
+[274491]={92817},
+},
 OtherDrops = {
 [288206]={{chance=0.03309,name="Fishing: Mount Hyjal"},{chance=0.01747,name="Fishing: Tanaris"}},
 },
 RecipeItemBinding = {
+[7994]="onPickup",
+[15758]="none",
+[16224]="none",
 [241651]="onPickup",
 [249519]="onPickup",
 [249522]="onPickup",
@@ -116,6 +144,7 @@ RecipeItemBinding = {
 [264226]="none",
 [264227]="none",
 [264230]="none",
+[274491]="onPickup",
 [279295]="onPickup",
 [279296]="onPickup",
 [279297]="onPickup",
@@ -147,11 +176,20 @@ RecipeItemBinding = {
 [288206]="none",
 },
 Npcs = {
+[677]={"Venture Co. Tinkerer",false,{"Stranglethorn Vale",1434,41.8,41.6}},
 [950]={"Swamp Talker",false,{"Swamp of Sorrows"}},
+[1032]={"Black Ooze",false,{"Wetlands",1437,21,51.4}},
+[1036]={"Dragonmaw Centurion",false,{"Wetlands",1437,49.5,46.8}},
 [1809]={"Carrion Vulture",false,{"Western Plaguelands"},{"Tirisfal Glades"}},
 [1834]={"Scarlet Paladin",false,{"Western Plaguelands"}},
 [1937]={"Apothecary Renferrel","H",{"Silverpine Forest",1421,42.8,40.8}},
+[2103]={"Dragonmaw Scout",false,{"Wetlands",1437,48.8,77.2}},
+[2368]={"Daggerspine Shorestalker",false,{"Hillsbrad Foothills",1424,61.2,75.4}},
+[3715]={"Wrathtail Sea Witch",false,{"Ashenvale",1440,6.4,13.2}},
+[3783]={"Shadethicket Raincaller",false,{"Ashenvale",1440,33.4,66.2}},
+[4323]={"Searing Hatchling",false,{"Dustwallow Marsh",1445,45,78.8}},
 [5978]={"Dreadmaul Warlock",false,{"Blasted Lands",1419,48.8,43.2}},
+[6498]={"Devilsaur",false,{"Un'Goro Crater"}},
 [7149]={"Withered Protector",false,{"Felwood"}},
 [7376]={"Sky Shadow",false,{"Deadwind Pass"},{"Duskwood"}},
 [7379]={"Deadwind Ogre Mage",false,{"Deadwind Pass"}},
@@ -165,6 +203,7 @@ Npcs = {
 [10432]={"Vectus",false,{"Scholomance"}},
 [11441]={"Gordok Brute",false,{"Dire Maul"}},
 [11443]={"Gordok Ogre-Mage",false,{"Feralas",1444,59.7,42.8}},
+[11444]={"Gordok Mage-Lord",false,{"Dire Maul"}},
 [12178]={"Tortured Druid",false,{"Silithus"}},
 [16080]={"Mor Grayhoof",false,{"Blackrock Spire"}},
 [249224]={"Child of Tortolla",false,{"Mount Hyjal"}},
@@ -215,6 +254,7 @@ Npcs = {
 [271411]={"Legashi Warlock",false,{"The Barrow Deeps"}},
 [271412]={"Legashi Slayer",false,{"The Barrow Deeps"}},
 [271418]={"Fel Imp",false,{"The Barrow Deeps"}},
+[271750]={"Tar Ooze",false,{"Excavation Site: Wetlands"}},
 },
 Quests = {
 [4083]={"The Spectral Chalice"},
