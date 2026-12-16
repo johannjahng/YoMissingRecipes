@@ -91,9 +91,9 @@ language. An NPC's name may show in English until the game has seen it.
 
 The recipe and source data are Glowey's Recipes: Data by Glowey, under the GNU
 GPL version 3 only, copied unchanged into YoMissingRecipes: Data. It holds data
-from Polestar by the Polestar authors (GPL-3.0), QuestieDB by the Questie team
-(used under the GPLv3 terms the Questie team offers), CMaNGOS classic-db
-(GPL-3.0), ForeverDB.app (<https://foreverdb.app/>), and Efficient Games
+from ForeverRecipes by Ismail (GPL-3.0), Polestar by the Polestar authors
+(GPL-3.0), QuestieDB by the Questie team (used under the GPLv3 terms the
+Questie team offers), CMaNGOS classic-db (GPL-3.0), and Efficient Games
 (<https://efficient.games>), licensed under CC BY 4.0. Data from ForeverDB.net
 (<https://foreverdb.net>). `YoMissingRecipes_Data/LICENSE.md` says whose each
 file is. Recipe sources that data lacks come from a third-party data set
