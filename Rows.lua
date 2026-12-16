@@ -145,7 +145,8 @@ local function byLearn(a, b)
 end
 
 -- The recipes the settings and the search let through: now (learnable at the current skill)
--- and later, each sorted by learn skill.
+-- and later, each sorted by learn skill. All sources lets through those the data names no source
+-- for too; a single source only those it has.
 function Rows.Pick(read, search)
     local prof = read.prof
     local src = ns.Setting("source") or "all"
@@ -234,7 +235,7 @@ function Rows.Summary(info)
             text = L["Found in the world"]
         end
     else
-        return "", C.OFF
+        return L["Source unknown"], C.OFF
     end
     if n > 1 then text = text .. "  " .. string.format(L["+%d more"], n - 1) end
     return text, C.LABEL
@@ -394,10 +395,12 @@ function Rows.Tip(owner, info, prof, anchor)
     if info.product then tipLine(tt, string.format(L["Makes %s"], Data.ItemName(info.product)), nil, C.LABEL) end
 
     local here = Data.Here()
+    local any = false
 
     if #info.trainers > 0 then
         local list, hidden = npcRows(info.trainers, here)
         tipSection(tt, L["Trainers"])
+        any = true
         for i = 1, math.min(#list, MAX_NPCS) do
             local x = list[i]
             local left = x.npc.name
@@ -412,6 +415,7 @@ function Rows.Tip(owner, info, prof, anchor)
     if #info.vendors > 0 or info.rep then
         local list, hidden = npcRows(info.vendors, here)
         tipSection(tt, L["Vendors"])
+        any = true
         for i = 1, math.min(#list, MAX_NPCS) do
             local x = list[i]
             local left = x.npc.name
@@ -434,6 +438,7 @@ function Rows.Tip(owner, info, prof, anchor)
         local list = npcRows(info.givers, here)
         if #list > 0 then
             tipSection(tt, L["Given by"])
+            any = true
             for i = 1, math.min(#list, MAX_NPCS) do
                 tipLine(tt, list[i].npc.name, whereText(list[i]), list[i].mine and C.VALUE or C.BAD)
             end
@@ -442,6 +447,7 @@ function Rows.Tip(owner, info, prof, anchor)
 
     if #info.quests > 0 then
         tipSection(tt, L["Quests"])
+        any = true
         local mine = Data.MyFaction()
         for i = 1, math.min(#info.quests, MAX_NPCS) do
             local q = info.quests[i]
@@ -458,6 +464,7 @@ function Rows.Tip(owner, info, prof, anchor)
 
     if #info.drops > 0 or info.world or #info.objects > 0 or #info.containers > 0 then
         tipSection(tt, L["Drops"])
+        any = true
         for i = 1, math.min(#info.drops, MAX_DROPS) do
             local d = info.drops[i]
             local npc = Data.Npc(d.npc)
@@ -487,6 +494,11 @@ function Rows.Tip(owner, info, prof, anchor)
             tipLine(tt, string.format(L["In %s"], Data.ItemName(c.item)),
                 c.chance and c.chance > 0 and (pct(c.chance) .. "%") or nil, C.TEXT)
         end
+    end
+
+    if not any then
+        tipSection(tt, L["Source unknown"])
+        tipLine(tt, L["The recipe data names no place to learn or get this recipe."], nil, C.OFF)
     end
 
     if info.item then
