@@ -526,45 +526,69 @@ end
 
 loadData()
 
----------------------------------------------------------------- never missing
--- Never listed: recipes only the other faction's trainers, vendors and quests give, and those the
--- data knows no way to learn (knownOnly). Those it names no source for are, under all sources.
+---------------------------------------------------------------- what is listed
+-- Never listed: recipes the data knows no way to learn (knownOnly). Listed, and left out by Learnable
+-- now: those only the other faction's NPCs give ("Only the other faction has it") and those the data
+-- names no source for ("Source unknown"). Learnable now, the default, keeps to what the player can
+-- learn now: their skill is high enough and a source of their own has it.
 do
-    local hidden, none = 0, 0
+    local other, none, never = 0, 0, 0
+    local L = ns.L
     for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186 }) do
         setProfession(line, 300, {})
         local list = D.Missing({ line = line, skill = 300 })
-        local listed, noneHere = {}, 0
+        local listed = {}
         for _, info in ipairs(list) do
             listed[info.id] = true
-            check(not D.OtherOnly(info), "an other-faction-only recipe listed", info.id)
             check(not info.knownOnly, "a knownOnly recipe listed", info.id)
-            if next(D.Reach(info)) == nil then noneHere = noneHere + 1 end
         end
         for id, row in pairs(g.Recipes) do
             local info = row[1] == line and D.Info(id)
-            if info and not info.auto and (info.knownOnly or D.OtherOnly(info)) then
-                check(not listed[id], "listed though it can't be learned", id)
-                hidden = hidden + 1
+            if info and info.knownOnly then
+                check(not listed[id], "a knownOnly recipe listed", id)
+                never = never + 1
             end
         end
-        -- all sources, the default, lets them through
-        local picked = 0
-        for _, l in ipairs({ ns.Rows.Pick({ prof = { skill = 300 }, items = list }, "") }) do
+        local read = { prof = { skill = 150 }, items = list }
+        local now, later = ns.Rows.Pick(read, "")
+        check(#later == 0, "Learnable now let through recipes that need more skill", line)
+        for _, info in ipairs(now) do
+            local _, any = ns.Rows.Kinds(info)
+            check(any and info.learn <= 150, "Learnable now let through one the player can't learn now", info.id)
+        end
+        ns.Set("learnableOnly", false)
+        local nowAll, laterAll = ns.Rows.Pick(read, "")
+        for _, info in ipairs(nowAll) do
+            local _, any = ns.Rows.Kinds(info)
+            check(any and info.learn <= 150, "under Learnable now, one the player can't learn now", info.id)
+        end
+        local n = 0
+        for _, l in ipairs({ nowAll, laterAll }) do
             for _, info in ipairs(l) do
-                if next(D.Reach(info)) == nil then picked = picked + 1 end
+                n = n + 1
+                local _, any, otherOnly = ns.Rows.Kinds(info)
+                local text, color = ns.Rows.Summary(info)
+                if otherOnly then
+                    other = other + 1
+                    check(text == L["Only the other faction has it"] and color == ns.Rows.Colors().BAD,
+                        "other-faction-only recipe not marked", info.id, text)
+                elseif not any then
+                    none = none + 1
+                    check(text == L["Source unknown"], "recipe of unknown source not marked", info.id, text)
+                end
             end
         end
-        check(picked == noneHere, "All sources left out recipes of unknown source", line, picked, noneHere)
-        none = none + noneHere
+        check(n == #list, "Learnable now off left recipes out", line, n, #list)
+        ns.Set("learnableOnly", true)
     end
-    check(hidden > 0 and none > 0, "nothing left out, or no recipe of unknown source", hidden, none)
+    check(other > 0 and none > 0 and never > 0, "nothing of a kind", other, none, never)
     local stew = D.Info(2543)   -- Westfall Stew: only Alliance vendors sell it
-    check(stew and D.OtherOnly(stew) == (FACTION == "Horde"), "Westfall Stew for", FACTION)
+    check(stew and select(3, ns.Rows.Kinds(stew)) == (FACTION == "Horde"), "Westfall Stew for", FACTION)
     local robe = D.Info(7636)   -- Green Woolen Robe: the data names no source
-    check(robe and next(D.Reach(robe)) == nil and not D.OtherOnly(robe), "Green Woolen Robe")
+    check(robe and next(D.Reach(robe)) == nil, "Green Woolen Robe has a source")
     check(D.Info(13941) and D.Info(13941).knownOnly, "Enchant Chest - Stats not knownOnly")
-    print(string.format("never missing: %d recipes the player can't learn; %d of unknown source listed", hidden, none))
+    print(string.format("listed with Learnable now off: %d only the other faction's, %d of unknown source; %d never",
+        other, none, never))
 end
 
 ---------------------------------------------------------------- the game's list missing: the side pane
@@ -640,15 +664,18 @@ local function expected()
 end
 
 local total, tips, learnable = 0, 0, 0
+local clickedOther = false
 for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186, 182 }) do
     if D.HasLine(line) then
-        -- by default, only the recipes the skill is high enough to learn
+        -- by default, only the recipes the player can learn now: skill high enough, a source of their own
         ns.Set("learnableOnly", true)
         open(line, 150)
         local now = ours()
         check(#now == expected(), "profession", line, "learnable rows", #now, "expected", expected())
         for _, node in ipairs(now) do
-            check(node:GetData().yoMissing.learn <= 150, "a recipe needing more skill shown by default")
+            local info = node:GetData().yoMissing
+            local _, any = ns.Rows.Kinds(info)
+            check(info.learn <= 150 and any, "a recipe the player can't learn now shown by default", info.id)
         end
         learnable = learnable + #now
         -- every missing recipe, so that each tooltip is tried
@@ -676,6 +703,13 @@ for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186, 182 }) do
             check(#tipLines > 3, "short tooltip")
             tips = tips + 1
             check(row.label:GetText() and row.label:GetText() ~= "", "empty label")
+            -- a click on one only the other faction's NPCs give says so
+            if row.info.otherOnly and not clickedOther then
+                clickedOther = true
+                row:Click("LeftButton")
+                check(CHAT[#CHAT] and CHAT[#CHAT]:find(ns.L["Only the other faction can get this recipe from an NPC."], 1, true),
+                    "click on an other-faction-only recipe said", CHAT[#CHAT])
+            end
         end
         total = total + #rows
         print(string.format("profession %d: %d missing rows, %d unlearned categories", line, #rows, #cats))
@@ -683,6 +717,7 @@ for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186, 182 }) do
 end
 check(total > 500, "too few rows overall", total)
 check(learnable > 0 and learnable < total, "Learnable now didn't narrow", learnable, total)
+check(clickedOther, "no other-faction-only recipe to click")
 ns.Set("learnableOnly", true)
 
 -- one profession, closely

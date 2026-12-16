@@ -502,20 +502,6 @@ function Data.Reach(info)
     return r
 end
 
-local KINDS = { "trainer", "vendor", "quest", "drop" }
-
--- Whether only the other faction's trainers, vendors and quests give the recipe: the player can't
--- learn it. A recipe with no known source at all isn't one.
-function Data.OtherOnly(info)
-    local r = Data.Reach(info)
-    local other = false
-    for _, kind in ipairs(KINDS) do
-        if r[kind] == "mine" then return false end
-        if r[kind] == "other" then other = true end
-    end
-    return other
-end
-
 ---------------------------------------------------------------------------
 -- The open profession
 ---------------------------------------------------------------------------
@@ -608,11 +594,10 @@ function Data.Missing(prof)
     for _, recipe in ipairs(ids) do
         if not known[recipe] and not playerKnows(recipe) then
             local info = Data.Info(recipe)
-            -- Never missing: learned with the profession, the other faction's copy of a recipe, one
-            -- the data knows no way to learn, or one only the other faction's NPCs give. One the
-            -- data names no source for is.
+            -- Never missing: learned with the profession, the other faction's copy of a recipe, or
+            -- one the data knows no way to learn.
             if info and not info.auto and not (info.variant and mine and info.variant ~= mine)
-                and not info.knownOnly and not Data.OtherOnly(info) then
+                and not info.knownOnly then
                 list[#list + 1] = info
             end
         end

@@ -27,10 +27,10 @@ Returns a table `{ prof, items }`, or `nil` and three more values when it can't:
    second.
 
 `prof` is a table: `line` (the skill line ID), `name`, `skill` and `max`.
-`items` holds one entry per missing recipe the player can learn, in no order:
-never one only the other faction's trainers, vendors and quests give, nor one
-the recipe data knows no way to learn. One the data names no source for is
-there. Treat an entry as opaque, except for these fields:
+`items` holds one entry per missing recipe, in no order, those only the other
+faction's NPCs give and those the data names no source for among them. It never
+holds the other faction's own version of a recipe, or one the recipe data knows
+no way to learn. Treat an entry as opaque, except for these fields:
 
 - `id`: the recipe's spell ID.
 - `learn`: the skill it is learned at.
@@ -41,11 +41,13 @@ there. Treat an entry as opaque, except for these fields:
 ### `Pick(read, search)`
 
 Returns two lists of the entries the player's settings and `search` (a string,
-or `nil`) let through: those the player's skill can learn now, and those that
-need more skill, each sorted by the skill they are learned at. The second list
+or `nil`) let through, each sorted by the skill they are learned at: those the
+player can learn now (their skill is high enough, and a trainer, vendor or
+quest of their faction, or a drop, gives it), and the rest (more skill needed,
+or only the other faction's NPCs or no known source give it). The second list
 is empty while the `learnableOnly` setting is on, as it is by default. An entry
-the data names no source for comes through only while `source` is `"all"`. It
-may only be called with a table `Read` returned.
+with no source of the player's own comes through only while `source` is
+`"all"`. It may only be called with a table `Read` returned.
 
 ### `Matches(entry, query)`
 
@@ -72,8 +74,8 @@ and the quests that give it. An empty query matches everything.
 ### `NewListView(parent, opts)`
 
 Builds the addon's list of missing recipes on `parent`, with the source
-filter, "Learnable now" and the recipes under "Learnable now" and "Needs more
-skill". Returns a table:
+filter, "Learnable now" and the recipes under "Learnable now" and "Can't learn
+now". Returns a table:
 
 - `frame`: the list's frame. Anchor it where it goes.
 - `Refresh()`: reads the recipes again and draws them, when the frame shows.
@@ -104,13 +106,13 @@ The keys:
 | --------------- | ------- | ---------------------------------------------------------------------- |
 | `enabled`       | boolean | Show missing recipes at all.                                           |
 | `source`        | string  | One of `SOURCES`.                                                      |
-| `learnableOnly` | boolean | Only recipes the player's skill can learn now. On by default.          |
+| `learnableOnly` | boolean | Only recipes the player can learn now, as `Pick` says. On by default.  |
 | `collapsed`     | boolean | The side pane folded.                                                  |
 
 Gone since 1.0.2, so `SetSetting` returns `false` for them: `otherFaction`,
-which counted the other faction's NPCs as sources (those recipes can't be
-learned and never show), and `showUnknown`, which showed recipes the data names
-no source for (they always show under the `"all"` source). The `"unknown"`
+which counted the other faction's NPCs as sources, and `showUnknown`, which
+showed recipes the data names no source for. Both kinds of recipe now show
+under the `"all"` source while `learnableOnly` is off, marked. The `"unknown"`
 source is gone from `SOURCES` too; a saved one is back to `"all"`.
 
 ## Example

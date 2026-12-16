@@ -124,17 +124,20 @@ function Rows.Read()
     return { prof = prof, items = list }
 end
 
--- The kinds of source the player can use: their faction's NPCs or those of both, and drops.
+-- The kinds of source the player can use (their faction's NPCs or those of both, and drops),
+-- whether there is any, and whether only the other faction's NPCs give the recipe.
 function Rows.Kinds(info)
     local reach = Data.Reach(info)
-    local kinds, any = {}, false
+    local kinds, any, other = {}, false, false
     for _, kind in ipairs(KINDS) do
         if reach[kind] == "mine" then
             kinds[kind] = true
             any = true
+        elseif reach[kind] == "other" then
+            other = true
         end
     end
-    return kinds, any
+    return kinds, any, other and not any
 end
 
 local function usable(npcID) return Data.ForMe(npcID) end
@@ -144,9 +147,11 @@ local function byLearn(a, b)
     return a.sortName < b.sortName
 end
 
--- The recipes the settings and the search let through: now (learnable at the current skill)
--- and later, each sorted by learn skill. All sources lets through those the data names no source
--- for too; a single source only those it has.
+-- The recipes the settings and the search let through: now (the player's skill is high enough and
+-- a source of their own has it) and later (the rest: more skill needed, or only the other
+-- faction's NPCs or no known source give it), each sorted by learn skill. All sources lets through
+-- those with no source of the player's own too; a single source only those it has. "Learnable now"
+-- leaves later empty.
 function Rows.Pick(read, search)
     local prof = read.prof
     local src = ns.Setting("source") or "all"
@@ -154,15 +159,15 @@ function Rows.Pick(read, search)
     local q = type(search) == "string" and string.lower(strtrim(search)) or ""
     local now, later = {}, {}
     for _, info in ipairs(read.items) do
-        local kinds = Rows.Kinds(info)
+        local kinds, any, otherOnly = Rows.Kinds(info)
         local pass = src == "all" or kinds[src] == true
         if pass then
-            info.kinds = kinds
+            info.kinds, info.otherOnly = kinds, otherOnly
             info.sortName = Data.RecipeName(info.id)
             if q ~= "" then pass = Rows.Matches(info, q) end
         end
         if pass then
-            if info.learn <= prof.skill then
+            if any and info.learn <= prof.skill then
                 now[#now + 1] = info
             elseif not onlyNow then
                 later[#later + 1] = info
@@ -190,7 +195,7 @@ end
 -- The main source in one line, and its color.
 function Rows.Summary(info)
     local C = Rows.Colors()
-    local kinds = info.kinds or {}
+    local kinds, otherOnly = info.kinds or {}, info.otherOnly
     local text
     local n = 0
     for _, kind in ipairs(KINDS) do
@@ -234,6 +239,8 @@ function Rows.Summary(info)
         else
             text = L["Found in the world"]
         end
+    elseif otherOnly then
+        return L["Only the other faction has it"], C.BAD
     else
         return L["Source unknown"], C.OFF
     end
@@ -570,7 +577,8 @@ function Rows.Click(owner, info, button)
     if button ~= "RightButton" and IsShiftKeyDown() then return linkInChat(info) end
     local list = Rows.Targets(info)
     if #list == 0 then
-        return ns.Say(L["No place is known for this source."])
+        local _, _, otherOnly = Rows.Kinds(info)
+        return ns.Say(otherOnly and L["Only the other faction can get this recipe from an NPC."] or L["No place is known for this source."])
     end
     if button == "RightButton" then return Rows.PinMenu(owner, list) end
     ns.Pin.To(list[1].name, list[1].spot)
