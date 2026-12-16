@@ -14,7 +14,6 @@ L["Trainers"] = "Instrutores"
 L["Vendors"] = "Mercadores"
 L["Quests"] = "Missões"
 L["Drops"] = "Saque"
-L["Source unknown"] = "Fonte desconhecida"
 L["Learnable now"] = "Aprendíveis agora"
 L["Learnable now (%d)"] = "Aprendíveis agora (%d)"
 L["Needs more skill (%d)"] = "Falta perícia (%d)"
@@ -50,7 +49,6 @@ L["You: %s"] = "Você: %s"
 L["Given by"] = "Dada por"
 L["World drop from level %d-%d enemies"] = "Saque do mundo de inimigos de nível %d-%d"
 L["In %s"] = "Em: %s"
-L["The recipe data names no place to learn or get this recipe."] = "Os dados não indicam nenhum lugar onde aprender ou obter esta receita."
 L["The recipe binds when picked up: get it yourself."] = "A receita se vincula ao ser coletada: você mesmo precisa obtê-la."
 L["Auction House"] = "Casa de Leilões"
 L["Other players can sell you the recipe."] = "Outros jogadores podem vender a receita para você."
@@ -66,7 +64,6 @@ L["No place is known for this source."] = "Nenhum lugar conhecido para esta font
 
 L["Show recipes from"] = "Mostrar receitas de"
 L["Only recipes your skill is high enough to learn."] = "Só as receitas que a sua perícia já permite aprender."
-L["Recipes with no known source"] = "Receitas sem fonte conhecida"
 
 L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "YoMissingRecipes: Data (YoMissingRecipes_Data) está desativado. Ative-o na lista de addons: as receitas que faltam vêm dele."

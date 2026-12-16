@@ -29,11 +29,14 @@ right.
 To see the recipes that need more skill too, turn off **Learnable now** in the
 Filter menu (see below). Their rows show the skill they need in red.
 
-Recipes you can't learn never show, and no setting brings them back:
+Only recipes you can get from a source the recipe data names show. These
+never do, and no setting brings them back:
 
 - those only the other faction's trainers, vendors and quests give;
 - the other faction's own version of a recipe;
-- those the recipe data marks as having no known way to learn them.
+- those the recipe data names no trainer, vendor, quest or drop for, or marks
+  as having no known way to learn them. Many are new in Forever and nobody has
+  seen where they come from yet; some may not be in the game at all.
 
 The game's search box finds missing recipes by their name, the item they make,
 their materials, the vendors and enemies that have them, and the quests that
@@ -67,12 +70,10 @@ it off for good, disable it in the game's AddOns list.
 The Filter menu over the recipe list has a **Show missing recipes** check box
 and a **Missing recipes** submenu:
 
-- **Show recipes from**: all sources, or only trainers, vendors, quests, drops,
-  or recipes whose source is unknown.
+- **Show recipes from**: all sources, or only trainers, vendors, quests or
+  drops.
 - **Learnable now**: only recipes your skill is high enough to learn. It is on
   until you turn it off.
-- **Recipes with no known source**: recipes the data names no source for. Some
-  of them may no longer be in the game.
 
 The addon remembers these choices between sessions.
 

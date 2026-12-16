@@ -303,8 +303,6 @@ local function filterMenu(_, root)
     end
     if sub.CreateDivider then sub:CreateDivider() end
     sub:CreateCheckbox(L["Learnable now"], on("learnableOnly"), toggle("learnableOnly"))
-    sub:CreateCheckbox(L["Recipes with no known source"], function() return ns.Setting("showUnknown") ~= false end,
-        function() ns.Set("showUnknown", ns.Setting("showUnknown") == false) end)
 end
 
 function List.HookMenu()

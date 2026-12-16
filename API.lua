@@ -67,6 +67,7 @@ function Yo.GetSetting(key) return ns.Setting(key) end
 function Yo.SetSetting(key, value)
     local default = ns.DEFAULTS[key]
     if default == nil or type(value) ~= type(default) then return false end
+    if key == "source" and not Rows.IsSource(value) then return false end
     ns.Set(key, value)
     return true
 end

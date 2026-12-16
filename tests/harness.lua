@@ -469,14 +469,17 @@ local function fire(event, ...)
     end
 end
 
--- what an older version saved: the tooltip counts it let the player set, and the switch for the
--- other faction's NPCs, are gone
-YoMissingRecipesDB = { maxNpcs = 8, maxDrops = 9, otherFaction = true, showUnknown = true }
+-- what an older version saved: the tooltip counts it let the player set, and the switches for the
+-- other faction's NPCs and for recipes with no known source, are gone; the "unknown" source filter
+-- is back to all sources
+YoMissingRecipesDB = { maxNpcs = 8, maxDrops = 9, otherFaction = true, showUnknown = true, source = "unknown",
+    learnableOnly = true }
 fire("ADDON_LOADED", ADDON)
 check(type(YoMissingRecipesDB) == "table", "saved variables not set up")
 check(YoMissingRecipesDB.maxNpcs == nil and YoMissingRecipesDB.maxDrops == nil
-    and YoMissingRecipesDB.otherFaction == nil, "old settings kept")
-check(YoMissingRecipesDB.showUnknown == true, "a setting still in use dropped")
+    and YoMissingRecipesDB.otherFaction == nil and YoMissingRecipesDB.showUnknown == nil, "old settings kept")
+check(YoMissingRecipesDB.source == nil and ns.Setting("source") == "all", "the unknown source filter kept")
+check(YoMissingRecipesDB.learnableOnly == true, "a setting still in use dropped")
 check(ns.Setting("learnableOnly") == true, "Learnable now isn't on by default")
 check(#SETTINGS_CALLS == 0, "Settings panel used:", table.concat(SETTINGS_CALLS, ", "))
 check(MENU_MODIFIERS.MENU_PROFESSIONS_FILTER, "filter menu not hooked")
@@ -524,33 +527,36 @@ end
 loadData()
 
 ---------------------------------------------------------------- never missing
--- Recipes only the other faction's trainers, vendors and quests give, and those the data knows no
--- way to learn (knownOnly), are never listed. A recipe with no known source at all still is.
+-- A recipe is listed only when the player can get it from a source the data names. Never: those
+-- only the other faction's trainers, vendors and quests give, those the data names no source for,
+-- and those it knows no way to learn (knownOnly).
 do
-    local hidden, unknown = 0, 0
+    local hidden, none = 0, 0
     for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186 }) do
         setProfession(line, 300, {})
         local listed = {}
         for _, info in ipairs((D.Missing({ line = line, skill = 300 }))) do
             listed[info.id] = true
-            check(not D.OtherOnly(info), "an other-faction-only recipe listed", info.id)
-            check(not info.knownOnly, "a knownOnly recipe listed", info.id)
             local _, any = ns.Rows.Kinds(info)
-            if not any then unknown = unknown + 1 end
+            check(any and D.CanGet(info), "a recipe the player can't get listed", info.id)
+            check(not info.knownOnly, "a knownOnly recipe listed", info.id)
         end
         for id, row in pairs(g.Recipes) do
             local info = row[1] == line and D.Info(id)
-            if info and not info.auto and (info.knownOnly or D.OtherOnly(info)) then
+            if info and not info.auto and (info.knownOnly or not D.CanGet(info)) then
                 check(not listed[id], "listed though it can't be learned", id)
                 hidden = hidden + 1
+                if next(D.Reach(info)) == nil then none = none + 1 end
             end
         end
     end
-    check(hidden > 0 and unknown > 0, "nothing left out, or no recipe of unknown source", hidden, unknown)
+    check(hidden > none and none > 0, "nothing left out", hidden, none)
     local stew = D.Info(2543)   -- Westfall Stew: only Alliance vendors sell it
-    check(stew and D.OtherOnly(stew) == (FACTION == "Horde"), "Westfall Stew for", FACTION)
+    check(stew and D.CanGet(stew) == (FACTION == "Alliance"), "Westfall Stew for", FACTION)
+    local robe = D.Info(7636)   -- Green Woolen Robe: the data names no source
+    check(robe and next(D.Reach(robe)) == nil and not D.CanGet(robe), "Green Woolen Robe has a source")
     check(D.Info(13941) and D.Info(13941).knownOnly, "Enchant Chest - Stats not knownOnly")
-    print(string.format("never missing: %d recipes the player can't learn; %d of unknown source listed", hidden, unknown))
+    print(string.format("never missing: %d recipes the player can't get, %d of them with no known source", hidden, none))
 end
 
 ---------------------------------------------------------------- the game's list missing: the side pane
@@ -718,8 +724,9 @@ for _, key in ipairs(ns.Rows.SOURCES) do
     counts[key] = #ours()
 end
 find(menu, ns.Rows.SourceLabels().all).setSelected()
-print(string.format("sources: trainer %d, vendor %d, quest %d, drop %d, unknown %d, all %d",
-    counts.trainer, counts.vendor, counts.quest, counts.drop, counts.unknown, counts.all))
+check(#ns.Rows.SOURCES == 5 and not ns.Rows.IsSource("unknown"), "the source filter's choices")
+print(string.format("sources: trainer %d, vendor %d, quest %d, drop %d, all %d",
+    counts.trainer, counts.vendor, counts.quest, counts.drop, counts.all))
 check(counts.all == rowsBefore and counts.trainer > 0 and counts.trainer < counts.all, "source counts")
 local learnableBox = find(menu, L["Learnable now"])
 check(learnableBox and learnableBox.kind == "checkbox" and learnableBox.isSelected() == true, "Learnable now checkbox not on")
@@ -733,8 +740,8 @@ for _, item in ipairs(find(menu, L["Missing recipes"]).items) do
     check(item.kind ~= "button", "a button in the Missing recipes submenu:", item.text)
     if item.kind == "checkbox" then boxes[#boxes + 1] = item.text end
 end
-check(#boxes == 2 and boxes[1] == L["Learnable now"] and boxes[2] == L["Recipes with no known source"],
-    "the Missing recipes submenu's check boxes:", table.concat(boxes, ", "))
+check(#boxes == 1 and boxes[1] == L["Learnable now"], "the Missing recipes submenu's check boxes:",
+    table.concat(boxes, ", "))
 
 -- no slash command: the Filter menu is where the switch is
 check(next(SlashCmdList) == nil, "a slash command:", next(SlashCmdList))
@@ -824,7 +831,8 @@ check(Yo.Matches(some, "") and Yo.Matches(some, "  " .. string.upper(Yo.Name(som
 check(not Yo.Matches(some, "zzzz"), "API Matches zzzz")
 check(Yo.SetSetting("source", 5) == false and Yo.SetSetting("nope", true) == false, "API took a bad setting")
 check(Yo.SetSetting("maxNpcs", 8) == false and Yo.SetSetting("otherFaction", true) == false
-    and Yo.OpenSettings == nil, "API kept a removed setting")
+    and Yo.SetSetting("showUnknown", true) == false and Yo.OpenSettings == nil, "API kept a removed setting")
+check(Yo.SetSetting("source", "unknown") == false and Yo.GetSetting("source") == "all", "API took a gone source")
 local heard
 Yo.OnSettingChanged(function(key, value) heard = key .. "=" .. tostring(value) end)
 check(Yo.SetSetting("learnableOnly", false) and heard == "learnableOnly=false", "API SetSetting")
