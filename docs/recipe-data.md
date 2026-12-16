@@ -14,9 +14,11 @@ opens.
   `36c75934128ecfd838892310ac951ce9f34369e2`.
 - `LICENSE.md`: Glowey's Recipes: Data's license, copied unchanged. It says
   whose each file is and holds the text of the GNU GPL version 3.
-- `Extra/Sources.lua`: sources for recipes the files in `Data/` name none
-  for, from a third-party data set under the MIT License: trainers, drops,
-  teaching quests, fishing, and the NPCs and quests they need. It adds them to
+- `Extra/Sources.lua`: recipe sources the files in `Data/` lack, from a
+  third-party data set under the MIT License: for recipes they name no source
+  for, and kinds of source they lack for others, such as a drop for a recipe
+  they know only a vendor for. Trainers, vendors, drops, quests, fishing, and
+  the NPCs and quests they need. It adds them to
   `Data/`'s tables when it loads, only where those hold nothing, so a source
   `Data/` gains later wins. It also lifts the `knownOnly` mark from a recipe it
   knows a way to learn. It is generated; do not edit it by hand.

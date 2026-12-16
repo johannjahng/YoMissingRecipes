@@ -71,7 +71,9 @@ function Rows.Money(copper)
 end
 local money = Rows.Money
 
+-- A chance in percent, to one decimal; one that would round to 0 reads "<0.1".
 local function pct(chance)
+    if chance < 0.05 then return "<0.1" end
     local s = string.format("%.1f", chance)
     return (string.gsub(s, "%.0$", ""))
 end

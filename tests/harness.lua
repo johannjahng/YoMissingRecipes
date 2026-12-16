@@ -589,7 +589,7 @@ do
     local ripper = D.Info(23486)   -- Dimensional Ripper - Everlook: knownOnly, though the data names a trainer
     check(ripper and ripper.knownOnly and next(D.Reach(ripper)) == nil, "Dimensional Ripper keeps a source")
 
-    -- Extra/Sources.lua: sources for recipes the files in Data name none for, only where they hold
+    -- Extra/Sources.lua: recipe sources the files in Data lack, only where they hold
     -- nothing, and no knownOnly mark on a recipe it knows a way to learn
     local function has(list, key, id)
         for _, e in ipairs(list) do
@@ -613,6 +613,21 @@ do
     local water = D.Info(11447)   -- Draught of Water Walking: fished up
     check(water and #water.objects > 0, "Draught of Water Walking: not fished")
     check(g.Trainers[2153] and #g.Trainers[2153] > 10, "Extra/Sources.lua changed what Data had")
+    -- and kinds of source Data lacks for a recipe it has others for
+    local red = D.Info(9072)   -- Red Whelp Gloves: Alliance vendors in Data, and a drop
+    check(red and has(red.drops, "npc", 2103) and select(2, ns.Rows.Kinds(red)), "Red Whelp Gloves: no drop")
+    local war = D.Info(9957)   -- Orcish War Leggings: a quest in Data, and a vendor
+    local seller = war and has(war.vendors, "npc", 3356)
+    check(seller and seller.copper == 500 and D.Npc(3356), "Orcish War Leggings: no vendor, price or NPC")
+    local minor = D.Info(4508)   -- Minor Discolored Healing Potion: a quest in Data, and trainers
+    check(minor and has(minor.trainers, "npc", 1937), "Minor Discolored Healing Potion: no trainer")
+    -- a chance that would round to 0 reads "<0.1%"
+    ns.Rows.Tip(CreateFrame("Frame", nil, UIParent), water, { skill = 300, line = 171 }, "right")
+    local tiny = false
+    for _, l in ipairs(tipLines) do
+        if l:find("<0.1%", 1, true) then tiny = true end
+    end
+    check(tiny, "a chance under 0.05% not shown as <0.1%")
     print(string.format("listed with Learnable now off: %d only the other faction's, %d of unknown source (%d knownOnly)",
         other, none, never))
 end
