@@ -167,6 +167,9 @@ not logs: write them as sentences and translate them.
 
 ### Releases
 
+- When a change alters what the CurseForge page says, update
+  [CurseForge Listing](curseforge.md) in the same change, and paste its
+  description into the project's settings on CurseForge after the release.
 - Put the changelog in the release itself, such as a GitHub release, so that
   whoever downloads a version reads what changed in it on the same page.
 - List the changes since the previous release, grouped by kind, such as
