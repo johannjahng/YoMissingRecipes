@@ -34,7 +34,6 @@ L["Quest: %s"] = "任務：%s"
 L["Drop: %s"] = "掉落：%s"
 L["World drop, level %d-%d"] = "世界掉落，等級 %d-%d"
 L["Found in the world"] = "在野外取得"
-L["Only the other faction has it"] = "只有敵對陣營能取得"
 L["+%d more"] = "+%d 種"
 
 L["Not learned yet"] = "尚未學會"
@@ -65,12 +64,10 @@ L["Shift-click: link in chat"] = "Shift+左鍵：連結到聊天"
 L["Map pin: %s, %s %.1f, %.1f"] = "已在地圖標記：%s，%s %.1f, %.1f"
 L["%s is at %s %.1f, %.1f (this map takes no pin)."] = "%s 在 %s %.1f, %.1f（這張地圖無法標記）。"
 L["No place is known for this source."] = "沒有這個來源的已知位置。"
-L["Only the other faction can get this recipe from an NPC."] = "只有敵對陣營能從 NPC 取得這個配方。"
 
 L["Show recipes from"] = "顯示的配方來源"
 L["Only recipes your skill is high enough to learn."] = "只顯示你目前的技能等級就能學的配方。"
 L["Recipes with no known source"] = "來源不明的配方"
-L["The other faction's NPCs"] = "敵對陣營的 NPC"
 
 L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "「Yo 未學配方：資料」（YoMissingRecipes_Data）被停用了。請在插件列表中啟用它：未學配方的資料來自它。"

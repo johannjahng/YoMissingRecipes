@@ -33,7 +33,6 @@ L["Quest: %s"] = "퀘스트: %s"
 L["Drop: %s"] = "전리품: %s"
 L["World drop, level %d-%d"] = "필드 전리품, 레벨 %d-%d"
 L["Found in the world"] = "필드에서 획득"
-L["Only the other faction has it"] = "상대 진영 전용"
 L["+%d more"] = "외 %d개"
 
 L["Not learned yet"] = "아직 배우지 않음"
@@ -64,12 +63,10 @@ L["Shift-click: link in chat"] = "Shift-클릭: 대화창에 링크"
 L["Map pin: %s, %s %.1f, %.1f"] = "지도에 표시: %s, %s %.1f, %.1f"
 L["%s is at %s %.1f, %.1f (this map takes no pin)."] = "%s: %s %.1f, %.1f (이 지도에는 표시할 수 없습니다)."
 L["No place is known for this source."] = "이 출처의 위치를 알 수 없습니다."
-L["Only the other faction can get this recipe from an NPC."] = "상대 진영만 NPC에게서 이 제조법을 얻을 수 있습니다."
 
 L["Show recipes from"] = "제조법 출처"
 L["Only recipes your skill is high enough to learn."] = "현재 숙련도로 배울 수 있는 제조법만 표시합니다."
 L["Recipes with no known source"] = "출처를 알 수 없는 제조법"
-L["The other faction's NPCs"] = "상대 진영 NPC"
 
 L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "YoMissingRecipes: Data (YoMissingRecipes_Data)가 꺼져 있습니다. 애드온 목록에서 켜 주세요. 배우지 않은 제조법 정보는 여기서 가져옵니다."

@@ -29,6 +29,12 @@ right.
 To see the recipes that need more skill too, turn off **Learnable now** in the
 Filter menu (see below). Their rows show the skill they need in red.
 
+Recipes you can't learn never show, and no setting brings them back:
+
+- those only the other faction's trainers, vendors and quests give;
+- the other faction's own version of a recipe;
+- those the recipe data marks as having no known way to learn them.
+
 The game's search box finds missing recipes by their name, the item they make,
 their materials, the vendors and enemies that have them, and the quests that
 give them.
@@ -67,8 +73,6 @@ and a **Missing recipes** submenu:
   until you turn it off.
 - **Recipes with no known source**: recipes the data names no source for. Some
   of them may no longer be in the game.
-- **The other faction's NPCs**: count the other faction's trainers, vendors and
-  quests as sources too, in red.
 
 The addon remembers these choices between sessions.
 

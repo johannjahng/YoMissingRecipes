@@ -33,7 +33,6 @@ L["Quest: %s"] = "Задание: %s"
 L["Drop: %s"] = "Добыча: %s"
 L["World drop, level %d-%d"] = "Добыча в мире, уровень %d-%d"
 L["Found in the world"] = "Встречается в мире"
-L["Only the other faction has it"] = "Только для другой фракции"
 L["+%d more"] = "ещё %d"
 
 L["Not learned yet"] = "Ещё не изучен"
@@ -64,12 +63,10 @@ L["Shift-click: link in chat"] = "Shift-щелчок: ссылка в чат"
 L["Map pin: %s, %s %.1f, %.1f"] = "Отмечено на карте: %s, %s %.1f, %.1f"
 L["%s is at %s %.1f, %.1f (this map takes no pin)."] = "%s находится в %s %.1f, %.1f (на этой карте нельзя поставить отметку)."
 L["No place is known for this source."] = "Место этого источника неизвестно."
-L["Only the other faction can get this recipe from an NPC."] = "Только другая фракция может получить этот рецепт у НИП."
 
 L["Show recipes from"] = "Показывать рецепты из"
 L["Only recipes your skill is high enough to learn."] = "Только рецепты, которые позволяет изучить ваш навык."
 L["Recipes with no known source"] = "Рецепты без известного источника"
-L["The other faction's NPCs"] = "НИП другой фракции"
 
 L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "YoMissingRecipes: Data (YoMissingRecipes_Data) отключён. Включите его в списке модификаций: неизученные рецепты берутся из него."

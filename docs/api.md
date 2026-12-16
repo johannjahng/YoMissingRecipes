@@ -27,8 +27,10 @@ Returns a table `{ prof, items }`, or `nil` and three more values when it can't:
    second.
 
 `prof` is a table: `line` (the skill line ID), `name`, `skill` and `max`.
-`items` holds one entry per missing recipe, in no order. Treat an entry as
-opaque, except for these fields:
+`items` holds one entry per missing recipe the player can learn, in no order:
+never one only the other faction's trainers, vendors and quests give, nor one
+the recipe data knows no way to learn. Treat an entry as opaque, except for
+these fields:
 
 - `id`: the recipe's spell ID.
 - `learn`: the skill it is learned at.
@@ -103,8 +105,11 @@ The keys:
 | `source`        | string  | One of `SOURCES`.                                                      |
 | `learnableOnly` | boolean | Only recipes the player's skill can learn now. On by default.          |
 | `showUnknown`   | boolean | Recipes the data names no source for.                                  |
-| `otherFaction`  | boolean | Count the other faction's trainers, vendors and quests as sources too. |
 | `collapsed`     | boolean | The side pane folded.                                                  |
+
+`otherFaction`, which counted the other faction's NPCs as sources, is gone since
+1.0.2: those recipes can't be learned, so they never show, and `SetSetting`
+returns `false` for the key.
 
 ## Example
 
