@@ -60,9 +60,12 @@ translated.
 - Do not edit the files in `YoMissingRecipes_Data/Data/` or
   `YoMissingRecipes_Data/LICENSE.md`: they are Glowey's Recipes: Data's, copied
   unchanged. Update them as [Recipe Data](docs/recipe-data.md) says.
+- Do not edit `YoMissingRecipes_Data/Extra/`: `Sources.lua` is generated, and
+  `LICENSE.md` is its MIT notice, copied unchanged.
 - Do not edit `LICENSE`; it is the text of the GNU AGPL v3 as published.
 - Do not copy code, data or art from other addons into this repository, except
-  Glowey's Recipes: Data's files in `YoMissingRecipes_Data/`. Daylight UI,
+  Glowey's Recipes: Data's files in `YoMissingRecipes_Data/` and the MIT
+  recipe sources in `YoMissingRecipes_Data/Extra/`. Daylight UI,
   DaylightMogul and Glowey's Recipes itself are All Rights Reserved; only
   Glowey's Recipes: Data is free software (GPL-3.0-only).
 - Do not add support for other addons' user interfaces, such as Daylight UI or

@@ -14,6 +14,14 @@ opens.
   `36c75934128ecfd838892310ac951ce9f34369e2`.
 - `LICENSE.md`: Glowey's Recipes: Data's license, copied unchanged. It says
   whose each file is and holds the text of the GNU GPL version 3.
+- `Extra/Sources.lua`: sources for recipes the files in `Data/` name none
+  for, from a third-party data set under the MIT License: trainers, drops,
+  teaching quests, fishing, and the NPCs and quests they need. It adds them to
+  `Data/`'s tables when it loads, only where those hold nothing, so a source
+  `Data/` gains later wins. It also lifts the `knownOnly` mark from a recipe it
+  knows a way to learn. It is generated; do not edit it by hand.
+- `Extra/LICENSE.md`: that data set's MIT notice, copied unchanged. It ships
+  with `Extra/Sources.lua`.
 - `YoMissingRecipes_Data.toc` and `Export.lua`: this repository's own.
   `Export.lua` hands the tables to YoMissingRecipes in the global
   `YoMissingRecipesData = { format = 1, tables = ... }`. The name is its own, so
@@ -23,7 +31,8 @@ opens.
 Only the files YoMissingRecipes needs are copied, and the `.toc` loads them in
 the order Glowey's Recipes: Data's own `.toc` does: `Recipes`, `Sources`,
 `Client`, `Fixes`, `Npcs`, `Polestar`, `Corrections`, `VendorLimited`, `Specs`,
-`ForeverDB`, `NpcFactions`, `EGLink` and `Shelves`. Several of them change the
+`ForeverDB`, `NpcFactions`, `EGLink` and `Shelves`, then `Extra/Sources.lua`.
+Several of them change the
 tables of the files before them as they load, so keep that order.
 `NpcFactions` is there because `EGLink` writes into it. `Disenchant`,
 `GatherItems` and `ToolVendors` are left out: nothing here reads them.
@@ -44,6 +53,9 @@ Polestar's data in `Data/Polestar.lua` is GPL-3.0-only. YoMissingRecipes itself
 is under the GNU AGPL version 3, and section 13 of each license lets the two be
 conveyed together. Glowey's Recipes itself, its interface in the
 `DaylightRecipes` folder, is All Rights Reserved: copy nothing from it.
+
+`Extra/` is under the MIT License, which lets it be conveyed with the rest.
+Keep `Extra/LICENSE.md` beside `Extra/Sources.lua`.
 
 Keep:
 

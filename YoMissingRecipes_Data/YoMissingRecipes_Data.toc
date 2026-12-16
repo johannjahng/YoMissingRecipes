@@ -28,7 +28,7 @@
 ## Author: Johann
 ## Version: 1.0.1
 ## X-License: GPL-3.0-only
-## X-Credits: The files in Data are Glowey's Recipes: Data's by Glowey (GPL-3.0-only), copied unchanged: recipe, source and NPC data from ForeverRecipes by Ismail (GPL-3.0), built from ForeverDB.app and CMaNGOS Classic DB; recipe sources, reputation and NPC places from Polestar by the Polestar authors (GPL-3.0); source corrections and NPC places from QuestieDB by the Questie team (used under the GPLv3 terms the Questie team offers); limited vendor stock and NPC reputation factions from CMaNGOS classic-db (GPL-3.0). Data from ForeverDB.net (https://foreverdb.net). Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0. LICENSE.md says whose each file is.
+## X-Credits: The files in Data are Glowey's Recipes: Data's by Glowey (GPL-3.0-only), copied unchanged: recipe, source and NPC data from ForeverRecipes by Ismail (GPL-3.0), built from ForeverDB.app and CMaNGOS Classic DB; recipe sources, reputation and NPC places from Polestar by the Polestar authors (GPL-3.0); source corrections and NPC places from QuestieDB by the Questie team (used under the GPLv3 terms the Questie team offers); limited vendor stock and NPC reputation factions from CMaNGOS classic-db (GPL-3.0). Data from ForeverDB.net (https://foreverdb.net). Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0. LICENSE.md says whose each file is. Sources for some recipes that data names none for: a third-party data set under the MIT License (YoMissingRecipes_Data/Extra/LICENSE.md).
 ## IconTexture: Interface\Icons\INV_Scroll_03
 ## LoadOnDemand: 1
 
@@ -45,4 +45,5 @@ Data\ForeverDB.lua
 Data\NpcFactions.lua
 Data\EGLink.lua
 Data\Shelves.lua
+Extra\Sources.lua
 Export.lua

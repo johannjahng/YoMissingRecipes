@@ -96,6 +96,8 @@ from ForeverRecipes by Ismail (GPL-3.0), Polestar by the Polestar authors
 Questie team offers), CMaNGOS classic-db (GPL-3.0), and Efficient Games
 (<https://efficient.games>), licensed under CC BY 4.0. Data from ForeverDB.net
 (<https://foreverdb.net>). `YoMissingRecipes_Data/LICENSE.md` says whose each
-file is.
+file is. Sources for some recipes that data names none for come from a
+third-party data set under the MIT License, whose notice is
+`YoMissingRecipes_Data/Extra/LICENSE.md`.
 
 [Back to the README](../README.md)

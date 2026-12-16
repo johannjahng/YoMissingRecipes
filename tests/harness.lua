@@ -586,9 +586,33 @@ do
     check(stew and select(3, ns.Rows.Kinds(stew)) == (FACTION == "Horde"), "Westfall Stew for", FACTION)
     local robe = D.Info(7636)   -- Green Woolen Robe: the data names no source
     check(robe and next(D.Reach(robe)) == nil, "Green Woolen Robe has a source")
-    check(D.Info(13941) and D.Info(13941).knownOnly, "Enchant Chest - Stats not knownOnly")
-    local boots = D.Info(19435)   -- Mooncloth Boots: knownOnly, though the data names a trainer
-    check(boots and boots.knownOnly and next(D.Reach(boots)) == nil, "Mooncloth Boots keeps a source")
+    local ripper = D.Info(23486)   -- Dimensional Ripper - Everlook: knownOnly, though the data names a trainer
+    check(ripper and ripper.knownOnly and next(D.Reach(ripper)) == nil, "Dimensional Ripper keeps a source")
+
+    -- Extra/Sources.lua: sources for recipes the files in Data name none for, only where they hold
+    -- nothing, and no knownOnly mark on a recipe it knows a way to learn
+    local function has(list, key, id)
+        for _, e in ipairs(list) do
+            if e[key] == id then return e end
+        end
+    end
+    local legplates = D.Info(1252349)   -- Martyr's Legplates: drops from Gordok Brute
+    check(legplates and has(legplates.drops, "npc", 11441) and D.Npc(11441), "Martyr's Legplates: no drop")
+    local stats = D.Info(13941)   -- Enchant Chest - Stats: Annora teaches it
+    check(stats and not stats.knownOnly and has(stats.trainers, "npc", 11073) and stats.learn == 245,
+        "Enchant Chest - Stats: no trainer, or still knownOnly")
+    local boots = D.Info(19435)   -- Mooncloth Boots: knownOnly in Data; its quest is confirmed
+    check(boots and not boots.knownOnly and has(boots.quests, "quest", 6032), "Mooncloth Boots: no quest")
+    local potion = D.Info(1244646)   -- Discolored Healing Potion: trainers, one of them new in Forever
+    local child = potion and has(potion.trainers, "npc", 249713)
+    local npc = D.Npc(249713)
+    check(child and potion.learn == 135 and npc and npc.faction == "A" and #npc.spots > 0,
+        "Discolored Healing Potion: no trainer, or the trainer has no place")
+    local smelt = D.Info(14891)   -- Smelt Dark Iron: taught by a quest
+    check(smelt and has(smelt.quests, "quest", 4083), "Smelt Dark Iron: no quest")
+    local water = D.Info(11447)   -- Draught of Water Walking: fished up
+    check(water and #water.objects > 0, "Draught of Water Walking: not fished")
+    check(g.Trainers[2153] and #g.Trainers[2153] > 10, "Extra/Sources.lua changed what Data had")
     print(string.format("listed with Learnable now off: %d only the other faction's, %d of unknown source (%d knownOnly)",
         other, none, never))
 end
