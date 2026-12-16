@@ -1,6 +1,6 @@
 -- The missing recipes as a list of their own: a title, the fold arrow, the profession's skill,
 -- a search box, the source filter, "Learnable now", and the recipes under "Learnable now" and
--- "Needs more skill". opts.compact keeps only the filters and the list, for a place in another
+-- "Can't learn now". opts.compact keeps only the filters and the list, for a place in another
 -- window; opts.searchText reads that window's search box in place of ours.
 
 local _, ns = ...
@@ -289,7 +289,7 @@ function ListView.New(parent, opts)
             for _, info in ipairs(nowList) do entries[#entries + 1] = { info = info } end
         end
         if #later > 0 then
-            entries[#entries + 1] = { head = string.format(L["Needs more skill (%d)"], #later) }
+            entries[#entries + 1] = { head = string.format(L["Can't learn now (%d)"], #later) }
             for _, info in ipairs(later) do entries[#entries + 1] = { info = info } end
         end
 

@@ -20,25 +20,25 @@ have no recipes to learn.
 
 ## Where the Recipes Show
 
-Open a profession. The recipes you haven't learned yet, but that your skill is
-high enough to learn, appear greyed out in the recipe list, after the learned
-recipes of their category. Categories you have learned nothing in yet appear
-too, with a grey header. Each row shows the skill the recipe needs on the
-right.
+Open a profession. The recipes you can learn now appear greyed out in the
+recipe list, after the learned recipes of their category: those you haven't
+learned yet, that your skill is high enough for, and that a trainer, vendor or
+quest of your faction, or a drop, gives. Categories you have learned nothing in
+yet appear too, with a grey header. Each row shows the skill the recipe needs
+on the right.
 
-To see the recipes that need more skill too, turn off **Learnable now** in the
-Filter menu (see below). Their rows show the skill they need in red.
+Turn off **Learnable now** in the Filter menu (see below) to see every missing
+recipe, each marked:
 
-Recipes you can't learn never show, and no setting brings them back:
+- those that need more skill, with the skill they need in red;
+- those only the other faction's trainers, vendors and quests give: "Only the
+  other faction has it", in red;
+- those the recipe data names no trainer, vendor, quest or drop for: "Source
+  unknown". Many are new in Forever and nobody has seen where they come from
+  yet; some may not be in the game at all.
 
-- those only the other faction's trainers, vendors and quests give;
-- the other faction's own version of a recipe;
-- those the recipe data marks as having no known way to learn them.
-
-Recipes the recipe data names no trainer, vendor, quest or drop for show while
-**All sources** is picked, with "Source unknown" on the right. Many are new in
-Forever and nobody has seen where they come from yet; some may not be in the
-game at all.
+Two kinds never show: the other faction's own version of a recipe, and those
+the recipe data marks as having no known way to learn them.
 
 The game's search box finds missing recipes by their name, the item they make,
 their materials, the vendors and enemies that have them, and the quests that
@@ -74,7 +74,7 @@ and a **Missing recipes** submenu:
 
 - **Show recipes from**: all sources, or only trainers, vendors, quests or
   drops.
-- **Learnable now**: only recipes your skill is high enough to learn. It is on
+- **Learnable now**: only the recipes you can learn now, as above. It is on
   until you turn it off.
 
 The addon remembers these choices between sessions.
