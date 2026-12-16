@@ -527,10 +527,10 @@ end
 loadData()
 
 ---------------------------------------------------------------- what is listed
--- Never listed: recipes the data knows no way to learn (knownOnly). Listed, and left out by Learnable
--- now: those only the other faction's NPCs give ("Only the other faction has it") and those the data
--- names no source for ("Source unknown"). Learnable now, the default, keeps to what the player can
--- learn now: their skill is high enough and a source of their own has it.
+-- Listed, and left out by Learnable now: those only the other faction's NPCs give ("Only the other
+-- faction has it"), and those the data names no source for or knows no way to learn (knownOnly):
+-- "Source unknown". Learnable now, the default, keeps to what the player can learn now: their skill
+-- is high enough and a source of their own has it.
 do
     local other, none, never = 0, 0, 0
     local L = ns.L
@@ -540,12 +540,12 @@ do
         local listed = {}
         for _, info in ipairs(list) do
             listed[info.id] = true
-            check(not info.knownOnly, "a knownOnly recipe listed", info.id)
         end
         for id, row in pairs(g.Recipes) do
             local info = row[1] == line and D.Info(id)
-            if info and info.knownOnly then
-                check(not listed[id], "a knownOnly recipe listed", id)
+            if info and info.knownOnly and not info.auto and not info.variant then
+                check(listed[id] and next(D.Reach(info)) == nil and #info.trainers == 0,
+                    "a knownOnly recipe not listed as of unknown source", id)
                 never = never + 1
             end
         end
@@ -587,7 +587,9 @@ do
     local robe = D.Info(7636)   -- Green Woolen Robe: the data names no source
     check(robe and next(D.Reach(robe)) == nil, "Green Woolen Robe has a source")
     check(D.Info(13941) and D.Info(13941).knownOnly, "Enchant Chest - Stats not knownOnly")
-    print(string.format("listed with Learnable now off: %d only the other faction's, %d of unknown source; %d never",
+    local boots = D.Info(19435)   -- Mooncloth Boots: knownOnly, though the data names a trainer
+    check(boots and boots.knownOnly and next(D.Reach(boots)) == nil, "Mooncloth Boots keeps a source")
+    print(string.format("listed with Learnable now off: %d only the other faction's, %d of unknown source (%d knownOnly)",
         other, none, never))
 end
 

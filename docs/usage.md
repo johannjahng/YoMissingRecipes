@@ -33,12 +33,12 @@ recipe, each marked:
 - those that need more skill, with the skill they need in red;
 - those only the other faction's trainers, vendors and quests give: "Only the
   other faction has it", in red;
-- those the recipe data names no trainer, vendor, quest or drop for: "Source
-  unknown". Many are new in Forever and nobody has seen where they come from
-  yet; some may not be in the game at all.
+- those the recipe data names no trainer, vendor, quest or drop for, or marks
+  as having no known way to learn them: "Source unknown". Many are new in
+  Forever, and the openly licensed data the addon uses hasn't recorded where
+  they come from yet; some may not be in the game at all.
 
-Two kinds never show: the other faction's own version of a recipe, and those
-the recipe data marks as having no known way to learn them.
+The other faction's own version of a recipe never shows.
 
 The game's search box finds missing recipes by their name, the item they make,
 their materials, the vendors and enemies that have them, and the quests that
