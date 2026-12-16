@@ -4,7 +4,6 @@ ns.DEFAULTS = {
     enabled = true,
     source = "all",
     learnableOnly = true,
-    showUnknown = true,
     collapsed = false,
 }
 
@@ -39,5 +38,7 @@ function ns.LoadSettings()
     for k in pairs(db) do
         if ns.DEFAULTS[k] == nil then db[k] = nil end
     end
+    -- A source filter that is gone, such as "unknown", is back to all sources.
+    if db.source ~= nil and not ns.Rows.IsSource(db.source) then db.source = nil end
     ns.db = db
 end

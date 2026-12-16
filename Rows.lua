@@ -16,11 +16,18 @@ Rows.DIFF = {
 }
 local DIFF = Rows.DIFF
 local KINDS = { "trainer", "vendor", "quest", "drop" }
-Rows.SOURCES = { "all", "trainer", "vendor", "quest", "drop", "unknown" }
+Rows.SOURCES = { "all", "trainer", "vendor", "quest", "drop" }
 
 function Rows.SourceLabels()
     return { all = L["All sources"], trainer = L["Trainers"], vendor = L["Vendors"], quest = L["Quests"],
-             drop = L["Drops"], unknown = L["Source unknown"] }
+             drop = L["Drops"] }
+end
+
+function Rows.IsSource(key)
+    for _, k in ipairs(Rows.SOURCES) do
+        if k == key then return true end
+    end
+    return false
 end
 
 local function rgb(name, r, g, b)
@@ -143,19 +150,11 @@ function Rows.Pick(read, search)
     local prof = read.prof
     local src = ns.Setting("source") or "all"
     local onlyNow = ns.Setting("learnableOnly") == true
-    local showUnknown = ns.Setting("showUnknown") ~= false
     local q = type(search) == "string" and string.lower(strtrim(search)) or ""
     local now, later = {}, {}
     for _, info in ipairs(read.items) do
-        local kinds, any = Rows.Kinds(info)
-        local pass
-        if src == "all" then
-            pass = any or showUnknown
-        elseif src == "unknown" then
-            pass = not any
-        else
-            pass = kinds[src] == true
-        end
+        local kinds = Rows.Kinds(info)
+        local pass = src == "all" or kinds[src] == true
         if pass then
             info.kinds = kinds
             info.sortName = Data.RecipeName(info.id)
@@ -235,7 +234,7 @@ function Rows.Summary(info)
             text = L["Found in the world"]
         end
     else
-        return L["Source unknown"], C.OFF
+        return "", C.OFF
     end
     if n > 1 then text = text .. "  " .. string.format(L["+%d more"], n - 1) end
     return text, C.LABEL
@@ -395,12 +394,10 @@ function Rows.Tip(owner, info, prof, anchor)
     if info.product then tipLine(tt, string.format(L["Makes %s"], Data.ItemName(info.product)), nil, C.LABEL) end
 
     local here = Data.Here()
-    local any = false
 
     if #info.trainers > 0 then
         local list, hidden = npcRows(info.trainers, here)
         tipSection(tt, L["Trainers"])
-        any = true
         for i = 1, math.min(#list, MAX_NPCS) do
             local x = list[i]
             local left = x.npc.name
@@ -415,7 +412,6 @@ function Rows.Tip(owner, info, prof, anchor)
     if #info.vendors > 0 or info.rep then
         local list, hidden = npcRows(info.vendors, here)
         tipSection(tt, L["Vendors"])
-        any = true
         for i = 1, math.min(#list, MAX_NPCS) do
             local x = list[i]
             local left = x.npc.name
@@ -438,7 +434,6 @@ function Rows.Tip(owner, info, prof, anchor)
         local list = npcRows(info.givers, here)
         if #list > 0 then
             tipSection(tt, L["Given by"])
-            any = true
             for i = 1, math.min(#list, MAX_NPCS) do
                 tipLine(tt, list[i].npc.name, whereText(list[i]), list[i].mine and C.VALUE or C.BAD)
             end
@@ -447,7 +442,6 @@ function Rows.Tip(owner, info, prof, anchor)
 
     if #info.quests > 0 then
         tipSection(tt, L["Quests"])
-        any = true
         local mine = Data.MyFaction()
         for i = 1, math.min(#info.quests, MAX_NPCS) do
             local q = info.quests[i]
@@ -464,7 +458,6 @@ function Rows.Tip(owner, info, prof, anchor)
 
     if #info.drops > 0 or info.world or #info.objects > 0 or #info.containers > 0 then
         tipSection(tt, L["Drops"])
-        any = true
         for i = 1, math.min(#info.drops, MAX_DROPS) do
             local d = info.drops[i]
             local npc = Data.Npc(d.npc)
@@ -494,11 +487,6 @@ function Rows.Tip(owner, info, prof, anchor)
             tipLine(tt, string.format(L["In %s"], Data.ItemName(c.item)),
                 c.chance and c.chance > 0 and (pct(c.chance) .. "%") or nil, C.TEXT)
         end
-    end
-
-    if not any then
-        tipSection(tt, L["Source unknown"])
-        tipLine(tt, L["The recipe data names no place to learn or get this recipe."], nil, C.OFF)
     end
 
     if info.item then

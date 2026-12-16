@@ -14,7 +14,6 @@ L["Trainers"] = "전문가"
 L["Vendors"] = "상인"
 L["Quests"] = "퀘스트"
 L["Drops"] = "전리품"
-L["Source unknown"] = "출처 불명"
 L["Learnable now"] = "지금 배울 수 있음"
 L["Learnable now (%d)"] = "지금 배울 수 있음 (%d)"
 L["Needs more skill (%d)"] = "숙련도 부족 (%d)"
@@ -50,7 +49,6 @@ L["You: %s"] = "현재: %s"
 L["Given by"] = "주는 NPC"
 L["World drop from level %d-%d enemies"] = "레벨 %d-%d 적의 필드 전리품"
 L["In %s"] = "%s 안에서"
-L["The recipe data names no place to learn or get this recipe."] = "제조법 데이터에 이 제조법을 배우거나 얻는 곳이 없습니다."
 L["The recipe binds when picked up: get it yourself."] = "획득 시 귀속되는 제조법입니다. 직접 구해야 합니다."
 L["Auction House"] = "경매장"
 L["Other players can sell you the recipe."] = "다른 플레이어에게서 제조법을 살 수도 있습니다."
@@ -66,7 +64,6 @@ L["No place is known for this source."] = "이 출처의 위치를 알 수 없�
 
 L["Show recipes from"] = "제조법 출처"
 L["Only recipes your skill is high enough to learn."] = "현재 숙련도로 배울 수 있는 제조법만 표시합니다."
-L["Recipes with no known source"] = "출처를 알 수 없는 제조법"
 
 L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "YoMissingRecipes: Data (YoMissingRecipes_Data)가 꺼져 있습니다. 애드온 목록에서 켜 주세요. 배우지 않은 제조법 정보는 여기서 가져옵니다."

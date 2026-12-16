@@ -14,7 +14,6 @@ L["Trainers"] = "Учителя"
 L["Vendors"] = "Торговцы"
 L["Quests"] = "Задания"
 L["Drops"] = "Добыча"
-L["Source unknown"] = "Источник неизвестен"
 L["Learnable now"] = "Можно изучить сейчас"
 L["Learnable now (%d)"] = "Можно изучить сейчас (%d)"
 L["Needs more skill (%d)"] = "Не хватает навыка (%d)"
@@ -50,7 +49,6 @@ L["You: %s"] = "У вас: %s"
 L["Given by"] = "Выдаёт"
 L["World drop from level %d-%d enemies"] = "Добыча в мире с противников %d-%d уровня"
 L["In %s"] = "В: %s"
-L["The recipe data names no place to learn or get this recipe."] = "В данных нет места, где можно изучить или получить этот рецепт."
 L["The recipe binds when picked up: get it yourself."] = "Рецепт становится персональным при получении: добудьте его сами."
 L["Auction House"] = "Аукцион"
 L["Other players can sell you the recipe."] = "Рецепт могут продать другие игроки."
@@ -66,7 +64,6 @@ L["No place is known for this source."] = "Место этого источни�
 
 L["Show recipes from"] = "Показывать рецепты из"
 L["Only recipes your skill is high enough to learn."] = "Только рецепты, которые позволяет изучить ваш навык."
-L["Recipes with no known source"] = "Рецепты без известного источника"
 
 L["YoMissingRecipes: Data (YoMissingRecipes_Data) is turned off. Turn it on in the AddOns list: the missing recipes come from it."] =
     "YoMissingRecipes: Data (YoMissingRecipes_Data) отключён. Включите его в списке модификаций: неизученные рецепты берутся из него."
