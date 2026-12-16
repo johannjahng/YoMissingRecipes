@@ -504,15 +504,16 @@ end
 
 local KINDS = { "trainer", "vendor", "quest", "drop" }
 
--- Whether the player can get the recipe from a source the data knows: a trainer, vendor or quest
--- of their faction or of both, or a drop. Not when only the other faction's NPCs give it, or when
--- the data names no source at all.
-function Data.CanGet(info)
+-- Whether only the other faction's trainers, vendors and quests give the recipe: the player can't
+-- learn it. A recipe with no known source at all isn't one.
+function Data.OtherOnly(info)
     local r = Data.Reach(info)
+    local other = false
     for _, kind in ipairs(KINDS) do
-        if r[kind] == "mine" then return true end
+        if r[kind] == "mine" then return false end
+        if r[kind] == "other" then other = true end
     end
-    return false
+    return other
 end
 
 ---------------------------------------------------------------------------
@@ -608,9 +609,10 @@ function Data.Missing(prof)
         if not known[recipe] and not playerKnows(recipe) then
             local info = Data.Info(recipe)
             -- Never missing: learned with the profession, the other faction's copy of a recipe, one
-            -- the data knows no way to learn, or one the player can't get from any source it names.
+            -- the data knows no way to learn, or one only the other faction's NPCs give. One the
+            -- data names no source for is.
             if info and not info.auto and not (info.variant and mine and info.variant ~= mine)
-                and not info.knownOnly and Data.CanGet(info) then
+                and not info.knownOnly and not Data.OtherOnly(info) then
                 list[#list + 1] = info
             end
         end

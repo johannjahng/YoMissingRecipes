@@ -27,10 +27,10 @@ Returns a table `{ prof, items }`, or `nil` and three more values when it can't:
    second.
 
 `prof` is a table: `line` (the skill line ID), `name`, `skill` and `max`.
-`items` holds one entry per missing recipe the player can get from a source the
-recipe data names, in no order: never one only the other faction's trainers,
-vendors and quests give, one the data names no source for, or one it knows no
-way to learn. Treat an entry as opaque, except for these fields:
+`items` holds one entry per missing recipe the player can learn, in no order:
+never one only the other faction's trainers, vendors and quests give, nor one
+the recipe data knows no way to learn. One the data names no source for is
+there. Treat an entry as opaque, except for these fields:
 
 - `id`: the recipe's spell ID.
 - `learn`: the skill it is learned at.
@@ -43,8 +43,9 @@ way to learn. Treat an entry as opaque, except for these fields:
 Returns two lists of the entries the player's settings and `search` (a string,
 or `nil`) let through: those the player's skill can learn now, and those that
 need more skill, each sorted by the skill they are learned at. The second list
-is empty while the `learnableOnly` setting is on, as it is by default. It may
-only be called with a table `Read` returned.
+is empty while the `learnableOnly` setting is on, as it is by default. An entry
+the data names no source for comes through only while `source` is `"all"`. It
+may only be called with a table `Read` returned.
 
 ### `Matches(entry, query)`
 
@@ -107,10 +108,10 @@ The keys:
 | `collapsed`     | boolean | The side pane folded.                                                  |
 
 Gone since 1.0.2, so `SetSetting` returns `false` for them: `otherFaction`,
-which counted the other faction's NPCs as sources, and `showUnknown`, which
-showed recipes the data names no source for. Neither kind of recipe shows any
-more. The `"unknown"` source is gone from `SOURCES` too; a saved one is back to
-`"all"`.
+which counted the other faction's NPCs as sources (those recipes can't be
+learned and never show), and `showUnknown`, which showed recipes the data names
+no source for (they always show under the `"all"` source). The `"unknown"`
+source is gone from `SOURCES` too; a saved one is back to `"all"`.
 
 ## Example
 

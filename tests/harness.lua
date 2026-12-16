@@ -527,36 +527,44 @@ end
 loadData()
 
 ---------------------------------------------------------------- never missing
--- A recipe is listed only when the player can get it from a source the data names. Never: those
--- only the other faction's trainers, vendors and quests give, those the data names no source for,
--- and those it knows no way to learn (knownOnly).
+-- Never listed: recipes only the other faction's trainers, vendors and quests give, and those the
+-- data knows no way to learn (knownOnly). Those it names no source for are, under all sources.
 do
     local hidden, none = 0, 0
     for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186 }) do
         setProfession(line, 300, {})
-        local listed = {}
-        for _, info in ipairs((D.Missing({ line = line, skill = 300 }))) do
+        local list = D.Missing({ line = line, skill = 300 })
+        local listed, noneHere = {}, 0
+        for _, info in ipairs(list) do
             listed[info.id] = true
-            local _, any = ns.Rows.Kinds(info)
-            check(any and D.CanGet(info), "a recipe the player can't get listed", info.id)
+            check(not D.OtherOnly(info), "an other-faction-only recipe listed", info.id)
             check(not info.knownOnly, "a knownOnly recipe listed", info.id)
+            if next(D.Reach(info)) == nil then noneHere = noneHere + 1 end
         end
         for id, row in pairs(g.Recipes) do
             local info = row[1] == line and D.Info(id)
-            if info and not info.auto and (info.knownOnly or not D.CanGet(info)) then
+            if info and not info.auto and (info.knownOnly or D.OtherOnly(info)) then
                 check(not listed[id], "listed though it can't be learned", id)
                 hidden = hidden + 1
-                if next(D.Reach(info)) == nil then none = none + 1 end
             end
         end
+        -- all sources, the default, lets them through
+        local picked = 0
+        for _, l in ipairs({ ns.Rows.Pick({ prof = { skill = 300 }, items = list }, "") }) do
+            for _, info in ipairs(l) do
+                if next(D.Reach(info)) == nil then picked = picked + 1 end
+            end
+        end
+        check(picked == noneHere, "All sources left out recipes of unknown source", line, picked, noneHere)
+        none = none + noneHere
     end
-    check(hidden > none and none > 0, "nothing left out", hidden, none)
+    check(hidden > 0 and none > 0, "nothing left out, or no recipe of unknown source", hidden, none)
     local stew = D.Info(2543)   -- Westfall Stew: only Alliance vendors sell it
-    check(stew and D.CanGet(stew) == (FACTION == "Alliance"), "Westfall Stew for", FACTION)
+    check(stew and D.OtherOnly(stew) == (FACTION == "Horde"), "Westfall Stew for", FACTION)
     local robe = D.Info(7636)   -- Green Woolen Robe: the data names no source
-    check(robe and next(D.Reach(robe)) == nil and not D.CanGet(robe), "Green Woolen Robe has a source")
+    check(robe and next(D.Reach(robe)) == nil and not D.OtherOnly(robe), "Green Woolen Robe")
     check(D.Info(13941) and D.Info(13941).knownOnly, "Enchant Chest - Stats not knownOnly")
-    print(string.format("never missing: %d recipes the player can't get, %d of them with no known source", hidden, none))
+    print(string.format("never missing: %d recipes the player can't learn; %d of unknown source listed", hidden, none))
 end
 
 ---------------------------------------------------------------- the game's list missing: the side pane
@@ -722,6 +730,11 @@ for _, key in ipairs(ns.Rows.SOURCES) do
     radio.setSelected()
     check(radio.isSelected(), "radio not selected", key)
     counts[key] = #ours()
+    if key ~= "all" then
+        for _, node in ipairs(ours()) do
+            check(next(D.Reach(node:GetData().yoMissing)) ~= nil, "a recipe of unknown source under", key)
+        end
+    end
 end
 find(menu, ns.Rows.SourceLabels().all).setSelected()
 check(#ns.Rows.SOURCES == 5 and not ns.Rows.IsSource("unknown"), "the source filter's choices")
