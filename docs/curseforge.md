@@ -55,7 +55,7 @@ Your choices are remembered between sessions.
 *   It needs no other addon. **[TomTom](https://www.curseforge.com/wow/addons/tomtom)** (waypoint arrow) and **[Auctionator](https://www.curseforge.com/wow/addons/auctionator)** (auction prices) are optional.
 *   If a game patch changes the profession window, a pane beside the window lists the missing recipes instead.
 *   It speaks every language the game does: English, German, Spanish, French, Italian, Korean, Brazilian Portuguese, Russian, and Simplified and Traditional Chinese. Recipe, item, zone, quest and NPC names come from the game, in your language.
-*   Using **[Daylight UI](https://www.curseforge.com/wow/addons/daylightui)** or **[DaylightMogul](https://www.curseforge.com/wow/addons/daylightmogul)**? Add **[YoDaylight (DaylightUI Plugin)](https://www.curseforge.com/wow/addons/yodaylight-daylightui-plugin)** to see the missing recipes in their profession windows too.
+*   Using **[Daylight UI](https://www.curseforge.com/wow/addons/daylightui)**? Add **[YoDaylight (DaylightUI Plugin)](https://www.curseforge.com/wow/addons/yodaylight-daylightui-plugin)** to see the missing recipes in its profession window too. Using **[DaylightMogul](https://www.curseforge.com/wow/addons/daylightmogul)**? Add **YoMogul (DaylightUI Plugin)** for the same in its window.
 *   Found a problem? Report it on [GitHub](https://github.com/johannjahng/YoMissingRecipes/issues).
 
 ## Credits and license
