@@ -1,8 +1,8 @@
 # API
 
-Other addons, such as YoDaylight, which shows the missing recipes in Daylight
-UI's and DaylightMogul's profession windows, read YoMissingRecipes through the
-`YoMissingRecipes` global. List YoMissingRecipes in their `.toc` file's
+Other addons, such as YoDaylight and YoMogul, which show the missing recipes in
+Daylight UI's and DaylightMogul's profession windows, read YoMissingRecipes through
+the `YoMissingRecipes` global. List YoMissingRecipes in their `.toc` file's
 `## Dependencies` or `## OptionalDeps` so that it loads first.
 
 ## Fields
