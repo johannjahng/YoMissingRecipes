@@ -55,8 +55,10 @@ you are done.
   the addon adds no page to the game's Settings panel and no slash command.
 - When the addon starts using another part of the game's interface, add it to
   the harness the way the game's code builds it, and add checks for it.
-- Run the harness in at least one Chinese and one English game language, for
-  both factions, and in the `fallback` and `nodata` modes before you commit.
+- Check each thing once. Repeat a check for another profession, recipe or
+  setting only when the addon does something different there.
+- Before you commit, run the harness with `zhTW Horde`, `enUS Alliance`,
+  `zhTW Horde fallback` and `zhTW Horde nodata`.
 - `tests/locales.lua` fails when a translation lacks a text the code uses,
   keeps a text the code no longer uses, or changes the placeholders (`%d`,
   `%s`, `%.1f`) of a text.
