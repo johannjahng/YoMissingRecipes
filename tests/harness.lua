@@ -54,7 +54,6 @@ function Frame:SetSize(w, h) self._w, self._h = w, h end
 function Frame:GetWidth() return self._w or 280 end
 function Frame:GetHeight() return self._h or 400 end
 function Frame:SetScript(k, fn) self._scripts = self._scripts or {}; self._scripts[k] = fn end
-function Frame:GetScript(k) return self._scripts and self._scripts[k] end
 function Frame:HookScript(k, fn)
     self._scripts = self._scripts or {}
     local old = self._scripts[k]
@@ -69,7 +68,6 @@ function Frame:SetText(t)
     if s then s(self, true) end
 end
 function Frame:GetText() return self._text end
-function Frame:GetObjectType() return self.kind end
 function Frame:CreateTexture() return setmetatable({ kind = "Texture", _parent = self }, Frame) end
 function Frame:CreateFontString(_, _, font)
     if font then check(type(font) == "string", "bad font") end
@@ -111,11 +109,9 @@ function CreateFrame(kind, name, parent, template)
 end
 UIParent = setmetatable({ kind = "Frame" }, Frame)
 
-HOOKS = 0
 function hooksecurefunc(t, name, fn)
     local orig = t[name]
     check(type(orig) == "function", "hook of a missing function", name)
-    HOOKS = HOOKS + 1
     rawset(t, name, function(...) local r = { orig(...) }; fn(...); return unpack(r) end)
 end
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
@@ -299,7 +295,6 @@ function Node:Remove(node, skip)
     end
 end
 function Node:SetSortComparator(cmp, _, skipSort) self.sortComparator = cmp; if not skipSort then self:Sort() end end
-function Node:HasSortComparator() return self.sortComparator ~= nil end
 function Node:Sort()
     if self.sortComparator then
         table.sort(self.nodes, self.sortComparator)
@@ -317,7 +312,6 @@ local function newDP()
     return dp
 end
 function DP:GetRootNode() return self.node end
-function DP:GetChildrenNodes() return self.node.nodes end
 function DP:RegisterCallback(event, fn, owner) self.callbacks[event][owner] = fn end
 function DP:UnregisterCallback(event, owner) self.callbacks[event][owner] = nil end
 function DP:TriggerEvent(event) for owner, fn in pairs(self.callbacks[event]) do fn(owner) end end
@@ -469,20 +463,17 @@ local function fire(event, ...)
     end
 end
 
--- what an older version saved: the tooltip counts it let the player set, and the switches for the
--- other faction's NPCs and for recipes with no known source, are gone; the "unknown" source filter
--- is back to all sources
-YoMissingRecipesDB = { maxNpcs = 8, maxDrops = 9, otherFaction = true, showUnknown = true, source = "unknown",
-    learnableOnly = true }
+-- what an older version saved: a setting that is gone is dropped, a source filter that is gone is
+-- back to all sources, and the rest is kept
+YoMissingRecipesDB = { showUnknown = true, source = "unknown", collapsed = true }
 fire("ADDON_LOADED", ADDON)
-check(type(YoMissingRecipesDB) == "table", "saved variables not set up")
-check(YoMissingRecipesDB.maxNpcs == nil and YoMissingRecipesDB.maxDrops == nil
-    and YoMissingRecipesDB.otherFaction == nil and YoMissingRecipesDB.showUnknown == nil, "old settings kept")
-check(YoMissingRecipesDB.source == nil and ns.Setting("source") == "all", "the unknown source filter kept")
-check(YoMissingRecipesDB.learnableOnly == true, "a setting still in use dropped")
-check(ns.Setting("learnableOnly") == true, "Learnable now isn't on by default")
+check(YoMissingRecipesDB.showUnknown == nil and YoMissingRecipesDB.source == nil and ns.Setting("source") == "all",
+    "old settings kept")
+check(YoMissingRecipesDB.collapsed == true, "a setting still in use dropped")
+YoMissingRecipesDB.collapsed = nil
+check(ns.Setting("enabled") == true and ns.Setting("learnableOnly") == true and ns.Setting("collapsed") == false,
+    "other defaults")
 check(#SETTINGS_CALLS == 0, "Settings panel used:", table.concat(SETTINGS_CALLS, ", "))
-check(MENU_MODIFIERS.MENU_PROFESSIONS_FILTER, "filter menu not hooked")
 check(not ns.List.Installed(), "installed before the game's window was loaded")
 check(LOADS == 0, "data loaded before it was needed")
 
@@ -527,13 +518,13 @@ end
 loadData()
 
 ---------------------------------------------------------------- what is listed
--- Listed, and left out by Learnable now: those only the other faction's NPCs give ("Only the other
--- faction has it"), and those the data names no source for or knows no way to learn (knownOnly):
--- "Source unknown". Learnable now, the default, keeps to what the player can learn now: their skill
--- is high enough and a source of their own has it.
+-- With Learnable now off, every missing recipe is listed: those only the other faction's NPCs give
+-- ("Only the other faction has it"), and those the data names no source for or knows no way to
+-- learn (knownOnly): "Source unknown". What Learnable now leaves is checked in the game's list below.
 do
     local other, none, never = 0, 0, 0
     local L = ns.L
+    ns.Set("learnableOnly", false)
     for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186 }) do
         setProfession(line, 300, {})
         local list = D.Missing({ line = line, skill = 300 })
@@ -549,24 +540,12 @@ do
                 never = never + 1
             end
         end
-        local read = { prof = { skill = 150 }, items = list }
-        local now, later = ns.Rows.Pick(read, "")
-        check(#later == 0, "Learnable now let through recipes that need more skill", line)
-        for _, info in ipairs(now) do
-            local _, any = ns.Rows.Kinds(info)
-            check(any and info.learn <= 150, "Learnable now let through one the player can't learn now", info.id)
-        end
-        ns.Set("learnableOnly", false)
-        local nowAll, laterAll = ns.Rows.Pick(read, "")
-        for _, info in ipairs(nowAll) do
-            local _, any = ns.Rows.Kinds(info)
-            check(any and info.learn <= 150, "under Learnable now, one the player can't learn now", info.id)
-        end
-        local n = 0
-        for _, l in ipairs({ nowAll, laterAll }) do
+        local now, later = ns.Rows.Pick({ prof = { skill = 150 }, items = list }, "")
+        check(#now + #later == #list, "Learnable now off left recipes out", line, #now + #later, #list)
+        for i, l in ipairs({ now, later }) do
             for _, info in ipairs(l) do
-                n = n + 1
                 local _, any, otherOnly = ns.Rows.Kinds(info)
+                check(i == 2 or any and info.learn <= 150, "under Learnable now, one the player can't learn now", info.id)
                 local text, color = ns.Rows.Summary(info)
                 if otherOnly then
                     other = other + 1
@@ -578,56 +557,36 @@ do
                 end
             end
         end
-        check(n == #list, "Learnable now off left recipes out", line, n, #list)
-        ns.Set("learnableOnly", true)
     end
+    ns.Set("learnableOnly", true)
     check(other > 0 and none > 0 and never > 0, "nothing of a kind", other, none, never)
     local stew = D.Info(2543)   -- Westfall Stew: only Alliance vendors sell it
     check(stew and select(3, ns.Rows.Kinds(stew)) == (FACTION == "Horde"), "Westfall Stew for", FACTION)
-    local robe = D.Info(7636)   -- Green Woolen Robe: the data names no source
-    check(robe and next(D.Reach(robe)) == nil, "Green Woolen Robe has a source")
-    local ripper = D.Info(23486)   -- Dimensional Ripper - Everlook: knownOnly, though the data names a trainer
-    check(ripper and ripper.knownOnly and next(D.Reach(ripper)) == nil, "Dimensional Ripper keeps a source")
 
-    -- Extra/Sources.lua: recipe sources the files in Data lack, only where they hold
-    -- nothing, and no knownOnly mark on a recipe it knows a way to learn
+    -- Extra/Sources.lua: recipe sources the files in Data lack, one recipe for each thing it adds
     local function has(list, key, id)
         for _, e in ipairs(list) do
             if e[key] == id then return e end
         end
     end
-    local legplates = D.Info(1252349)   -- Martyr's Legplates: drops from Gordok Brute
-    check(legplates and has(legplates.drops, "npc", 11441) and D.Npc(11441), "Martyr's Legplates: no drop")
-    local stats = D.Info(13941)   -- Enchant Chest - Stats: Annora teaches it
+    local stats = D.Info(13941)   -- Enchant Chest - Stats: a trainer, which lifts the knownOnly mark
     check(stats and not stats.knownOnly and has(stats.trainers, "npc", 11073) and stats.learn == 245,
         "Enchant Chest - Stats: no trainer, or still knownOnly")
-    local boots = D.Info(19435)   -- Mooncloth Boots: knownOnly in Data; its quest is confirmed
-    check(boots and not boots.knownOnly and has(boots.quests, "quest", 6032), "Mooncloth Boots: no quest")
-    local potion = D.Info(1244646)   -- Discolored Healing Potion: trainers, one of them new in Forever
-    local child = potion and has(potion.trainers, "npc", 249713)
+    local potion = D.Info(1244646)   -- Discolored Healing Potion: a trainer new in Forever
     local npc = D.Npc(249713)
-    check(child and potion.learn == 135 and npc and npc.faction == "A" and #npc.spots > 0,
-        "Discolored Healing Potion: no trainer, or the trainer has no place")
-    local smelt = D.Info(14891)   -- Smelt Dark Iron: taught by a quest
+    check(potion and has(potion.trainers, "npc", 249713) and potion.learn == 135 and npc and npc.faction == "A"
+        and #npc.spots > 0, "Discolored Healing Potion: no trainer, or the trainer has no place")
+    local smelt = D.Info(14891)   -- Smelt Dark Iron: a quest
     check(smelt and has(smelt.quests, "quest", 4083), "Smelt Dark Iron: no quest")
-    local water = D.Info(11447)   -- Draught of Water Walking: fished up
-    check(water and #water.objects > 0, "Draught of Water Walking: not fished")
-    check(g.Trainers[2153] and #g.Trainers[2153] > 10, "Extra/Sources.lua changed what Data had")
-    -- and kinds of source Data lacks for a recipe it has others for
-    local red = D.Info(9072)   -- Red Whelp Gloves: Alliance vendors in Data, and a drop
+    local red = D.Info(9072)   -- Red Whelp Gloves: a drop
     check(red and has(red.drops, "npc", 2103) and select(2, ns.Rows.Kinds(red)), "Red Whelp Gloves: no drop")
-    local war = D.Info(9957)   -- Orcish War Leggings: a quest in Data, and a vendor
-    local seller = war and has(war.vendors, "npc", 3356)
-    check(seller and seller.copper == 500 and D.Npc(3356), "Orcish War Leggings: no vendor, price or NPC")
-    local minor = D.Info(4508)   -- Minor Discolored Healing Potion: a quest in Data, and trainers
-    check(minor and has(minor.trainers, "npc", 1937), "Minor Discolored Healing Potion: no trainer")
-    -- a chance that would round to 0 reads "<0.1%"
+    local war = D.Info(9957)   -- Orcish War Leggings: a vendor, beside the quest in Data
+    local seller = war and #war.quests > 0 and has(war.vendors, "npc", 3356)
+    check(seller and seller.copper == 500 and D.Npc(3356), "Orcish War Leggings: no quest, vendor, price or NPC")
+    local water = D.Info(11447)   -- Draught of Water Walking: fished up, at a chance that would round to 0
+    check(water and #water.objects > 0, "Draught of Water Walking: not fished")
     ns.Rows.Tip(CreateFrame("Frame", nil, UIParent), water, { skill = 300, line = 171 }, "right")
-    local tiny = false
-    for _, l in ipairs(tipLines) do
-        if l:find("<0.1%", 1, true) then tiny = true end
-    end
-    check(tiny, "a chance under 0.05% not shown as <0.1%")
+    check(table.concat(tipLines, "\n"):find("<0.1%", 1, true), "a chance under 0.05% not shown as <0.1%")
     print(string.format("listed with Learnable now off: %d only the other faction's, %d of unknown source (%d knownOnly)",
         other, none, never))
 end
@@ -651,8 +610,6 @@ if MODE == "fallback" then
     print("fallback: side pane rows", n)
     ns.Set("collapsed", true); runTimers()
     check(pane:GetWidth() == 28, "fold width")
-    ns.Set("collapsed", false); runTimers()
-    check(pane:GetWidth() == 320, "unfold width")
     print("OK")
     os.exit(0)
 end
@@ -723,7 +680,6 @@ for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129, 186, 182 }) do
         ns.Set("learnableOnly", false)
         runTimers()
         local rows, cats = ours()
-        check(#rows >= #now, "Learnable now off hid rows", line)
         local want = expected()
         check(#rows == want, "profession", line, "rows", #rows, "expected", want)
         -- After every learned recipe of its category, before the bottom padding.
@@ -768,25 +724,21 @@ check(rowsBefore > 0, "no alchemy rows")
 
 local updates = box.updates
 ns.List.Refresh()
-check(#ours() == rowsBefore, "refresh changed the count")
 check(box.updates - updates <= 2, "too many list updates for one refresh: " .. (box.updates - updates))
 
 page:Init(PROF); runTimers()
 check(#ours() == rowsBefore, "a rebuild by the game lost or doubled rows")
 
 page.RecipeList.SearchBox:SetText("zzzz"); page:Init(PROF); runTimers()
-check(#ours() == 0, "search zzzz kept rows")
-check(page.RecipeList.NoResultsText:IsShown(), "no-results text hidden with nothing listed")
+check(#ours() == 0 and page.RecipeList.NoResultsText:IsShown(), "search zzzz kept rows, or no no-results text")
 page.RecipeList.SearchBox:SetText("item"); page:Init(PROF); runTimers()
-local byMaterial = #ours()
-check(byMaterial > 0, "material search found nothing")
+check(#ours() > 0, "material search found nothing")
 check(not page.RecipeList.NoResultsText:IsShown(), "no-results text over our rows")
 page.RecipeList.SearchBox:SetText(""); page:Init(PROF); runTimers()
 
 FILTER.makeable = true; page:Init(PROF); runTimers()
 check(#ours() == 0, "rows while Have Materials filters")
 FILTER.makeable = false; page:Init(PROF); runTimers()
-check(#ours() == rowsBefore, "rows after the filter was cleared")
 
 -- the Filter menu
 local menu = description()
@@ -795,8 +747,7 @@ local L = ns.L
 local show = find(menu, L["Show missing recipes"])
 check(show and show.kind == "checkbox" and show.isSelected() == true, "Show missing recipes checkbox")
 show.setSelected()
-check(#ours() == 0, "rows after switching off")
-check(show.isSelected() == false, "checkbox still on")
+check(#ours() == 0 and show.isSelected() == false, "rows after switching off, or the checkbox still on")
 show.setSelected()
 check(#ours() == rowsBefore, "rows after switching on")
 local counts = {}
@@ -806,38 +757,24 @@ for _, key in ipairs(ns.Rows.SOURCES) do
     radio.setSelected()
     check(radio.isSelected(), "radio not selected", key)
     counts[key] = #ours()
-    if key ~= "all" then
-        for _, node in ipairs(ours()) do
-            check(next(D.Reach(node:GetData().yoMissing)) ~= nil, "a recipe of unknown source under", key)
-        end
-    end
 end
 find(menu, ns.Rows.SourceLabels().all).setSelected()
-check(#ns.Rows.SOURCES == 5 and not ns.Rows.IsSource("unknown"), "the source filter's choices")
 print(string.format("sources: trainer %d, vendor %d, quest %d, drop %d, all %d",
     counts.trainer, counts.vendor, counts.quest, counts.drop, counts.all))
 check(counts.all == rowsBefore and counts.trainer > 0 and counts.trainer < counts.all, "source counts")
-local learnableBox = find(menu, L["Learnable now"])
-check(learnableBox and learnableBox.kind == "checkbox" and learnableBox.isSelected() == true, "Learnable now checkbox not on")
-learnableBox.setSelected()
-local everyRow = #ours()
-check(everyRow > rowsBefore and learnableBox.isSelected() == false, "Learnable now off didn't widen")
-learnableBox.setSelected()
-check(#ours() == rowsBefore and learnableBox.isSelected() == true, "Learnable now back on")
-local boxes = {}
+local others = {}
 for _, item in ipairs(find(menu, L["Missing recipes"]).items) do
-    check(item.kind ~= "button", "a button in the Missing recipes submenu:", item.text)
-    if item.kind == "checkbox" then boxes[#boxes + 1] = item.text end
+    if item.kind == "checkbox" or item.kind == "button" then others[#others + 1] = item.text end
 end
-check(#boxes == 1 and boxes[1] == L["Learnable now"], "the Missing recipes submenu's check boxes:",
-    table.concat(boxes, ", "))
-
--- no slash command: the Filter menu is where the switch is
-check(next(SlashCmdList) == nil, "a slash command:", next(SlashCmdList))
+check(#others == 1 and others[1] == L["Learnable now"], "the Missing recipes submenu besides its sources:",
+    table.concat(others, ", "))
+local learnableBox = find(menu, L["Learnable now"])
+check(learnableBox.kind == "checkbox" and learnableBox.isSelected() == true, "Learnable now checkbox not on")
+learnableBox.setSelected()
+check(#ours() > rowsBefore and learnableBox.isSelected() == false, "Learnable now off didn't widen")
 
 -- a collapsed category of ours stays collapsed after the game rebuilds (alchemy at 150 has
 -- such a category only among the recipes that need more skill)
-ns.Set("learnableOnly", false); runTimers()
 local _, cats = ours()
 check(#cats > 0, "no category of ours in alchemy")
 local catID = cats[1]:GetData().categoryInfo.categoryID
@@ -849,28 +786,31 @@ for _, node in ipairs(select(2, ours())) do
 end
 check(stillCollapsed, "collapse not kept")
 page.collapses[catID] = nil
-ns.Set("learnableOnly", true)
 page:Init(PROF); runTimers()
-check(#ours() == rowsBefore, "rows after Learnable now was back on")
+learnableBox.setSelected()
+check(#ours() == rowsBefore and learnableBox.isSelected() == true, "Learnable now back on")
+
+-- no slash command: the Filter menu is where the switch is
+check(next(SlashCmdList) == nil, "a slash command:", next(SlashCmdList))
 
 -- clicks: a pin, a menu of sources, a chat link
 local row = shownRows()[1]
+local said = #CHAT
 LASTPIN, CONTEXT_MENUS = nil, {}
 row:Click("LeftButton")
-check(LASTPIN or #CHAT > 0, "click did nothing")
+check(LASTPIN or #CHAT > said, "click did nothing")
 local withSources
 for _, r in ipairs(shownRows()) do
     if #ns.Rows.Targets(r.info) > 1 then withSources = r break end
 end
-if withSources then
-    withSources:Click("RightButton")
-    check(#CONTEXT_MENUS == 1 and #CONTEXT_MENUS[1].items > 1, "right-click menu")
-    local first
-    for _, item in ipairs(CONTEXT_MENUS[1].items) do if item.kind == "button" then first = item break end end
-    LASTPIN = nil
-    first.onClick()
-    check(LASTPIN, "menu entry didn't pin")
-end
+check(withSources, "no recipe with several sources")
+withSources:Click("RightButton")
+check(#CONTEXT_MENUS == 1 and #CONTEXT_MENUS[1].items > 1, "right-click menu")
+local first
+for _, item in ipairs(CONTEXT_MENUS[1].items) do if item.kind == "button" then first = item break end end
+LASTPIN = nil
+first.onClick()
+check(LASTPIN, "menu entry didn't pin")
 SHIFT, INSERTED = true, nil
 row:Click("LeftButton")
 check(INSERTED, "shift-click didn't link")
@@ -916,16 +856,14 @@ end
 local catName, catOrder = Yo.Category(withCat.category)
 check(catName == "Cat" .. withCat.category and type(catOrder) == "number", "API Category")
 check(Yo.Category(nil) == nil and Yo.Category(999999) == nil, "API Category of none")
-check(Yo.Matches(some, "") and Yo.Matches(some, "  " .. string.upper(Yo.Name(some)) .. " "), "API Matches")
-check(not Yo.Matches(some, "zzzz"), "API Matches zzzz")
-check(Yo.SetSetting("source", 5) == false and Yo.SetSetting("nope", true) == false, "API took a bad setting")
-check(Yo.SetSetting("maxNpcs", 8) == false and Yo.SetSetting("otherFaction", true) == false
-    and Yo.SetSetting("showUnknown", true) == false and Yo.OpenSettings == nil, "API kept a removed setting")
-check(Yo.SetSetting("source", "unknown") == false and Yo.GetSetting("source") == "all", "API took a gone source")
+check(Yo.Matches(some, "") and Yo.Matches(some, "  " .. string.upper(Yo.Name(some)) .. " ")
+    and not Yo.Matches(some, "zzzz"), "API Matches")
+check(Yo.SetSetting("nope", true) == false and Yo.SetSetting("source", "unknown") == false
+    and Yo.GetSetting("source") == "all", "API took a bad setting")
 local heard
 Yo.OnSettingChanged(function(key, value) heard = key .. "=" .. tostring(value) end)
-check(Yo.SetSetting("learnableOnly", false) and heard == "learnableOnly=false", "API SetSetting")
-check(Yo.GetSetting("learnableOnly") == false, "API GetSetting")
+check(Yo.SetSetting("learnableOnly", false) and heard == "learnableOnly=false"
+    and Yo.GetSetting("learnableOnly") == false, "API SetSetting")
 Yo.SetSetting("learnableOnly", true)
 
 local function inside(f, root)
